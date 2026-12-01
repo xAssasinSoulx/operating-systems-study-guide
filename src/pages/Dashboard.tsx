@@ -6,7 +6,7 @@ import { modules } from "../data/modules"
 import { questions } from "../data/questions"
 import { useProgress } from "../lib/progress"
 
-const EXAM = new Date("2026-12-12T09:00:00-05:00")
+const EXAM = new Date("2026-12-17T14:00:00-05:00")
 
 function useCountdown() {
   const [now, setNow] = useState(() => Date.now())
@@ -39,7 +39,7 @@ export function Dashboard() {
           <p className="text-sm font-semibold tracking-wide text-primary uppercase">York University · LE/EECS 3221 B</p>
           <h1 className="mt-2 font-heading text-4xl leading-tight sm:text-5xl">Operating Systems Study Guide</h1>
           <p className="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">
-            Final exam for Operating System Fundamentals, Fall 2026, Prof. Jia Xu. Saturday 12 December 2026. The exam is worth 60% of the course. The timer below assumes 9:00 AM Eastern. Use the registrar’s clock if the slot differs.
+            Final exam for Operating System Fundamentals, Fall 2026, Prof. Jia Xu. Thursday 17 December 2026. The exam is worth 60% of the course. The timer below assumes 2:00 PM Eastern. Use the registrar’s clock if the slot differs.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button asChild>
@@ -58,7 +58,7 @@ export function Dashboard() {
           <p className="mt-2 font-heading text-4xl tabular-nums">
             {countdown.days}d {countdown.hours}h {countdown.minutes}m {countdown.seconds}s
           </p>
-          <p className="mt-2 text-sm text-muted-foreground">12 December 2026, 9:00 AM ET</p>
+          <p className="mt-2 text-sm text-muted-foreground">17 December 2026, 2:00 PM ET</p>
           <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-muted px-3 py-2 text-sm">
             <span>Negative marking (−0.5)</span>
             <button
