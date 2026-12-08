@@ -3,40 +3,12 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { moduleById } from "../data/modules"
+import { formatPoints, judge, tally, type Outcome } from "../lib/grade"
 import { useProgress } from "../lib/progress"
-import type { Question, ScoringMode } from "../types"
+import { isSelfGraded, type Question } from "../types"
 import { CodeBlock } from "./Rich"
 
-type Outcome = "correct" | "wrong" | "skip"
-
-function parseNumber(raw: string) {
-  const value = Number(raw.trim().replace(/,/g, ""))
-  return Number.isFinite(value) ? value : null
-}
-
-function judge(question: Question, choice: number | null, raw: string, skipped: boolean): Outcome {
-  if (skipped) return "skip"
-  if (question.numeric) {
-    const value = parseNumber(raw)
-    if (value === null) return "skip"
-    const tolerance = question.numeric.tolerance ?? 0.011
-    return Math.abs(value - question.numeric.value) <= tolerance + 1e-9 ? "correct" : "wrong"
-  }
-  if (choice === null) return "skip"
-  return choice === question.answer ? "correct" : "wrong"
-}
-
-export function formatPoints(n: number) {
-  return Number.isInteger(n) ? String(n) : n.toFixed(1)
-}
-
-export function tally(outcomes: Outcome[], scoring: ScoringMode) {
-  const correct = outcomes.filter((item) => item === "correct").length
-  const wrong = outcomes.filter((item) => item === "wrong").length
-  const skipped = outcomes.filter((item) => item === "skip").length
-  const points = scoring === "penalty" ? correct - wrong * 0.5 : correct
-  return { correct, wrong, skipped, points, total: outcomes.length }
-}
+export { formatPoints, tally }
 
 function guessValue(choices: number) {
   return 1 / choices - 0.5 * (1 - 1 / choices)
@@ -63,6 +35,8 @@ export function QuizRunner({
   const [typed, setTyped] = useState<string[]>(() => questions.map(() => ""))
   const [skipped, setSkipped] = useState<boolean[]>(() => questions.map(() => false))
   const [revealed, setRevealed] = useState<Outcome | null>(null)
+  const [showModel, setShowModel] = useState(false)
+  const selfRecorded = useRef<Set<string>>(new Set())
   const [practiceOutcomes, setPracticeOutcomes] = useState<(Outcome | null)[]>(() => questions.map(() => null))
   const [done, setDone] = useState(false)
   const [report, setReport] = useState<Outcome[] | null>(null)
@@ -82,7 +56,10 @@ export function QuizRunner({
     const picks = picked.map((value, i) => (i === index ? choice : value))
     const texts = typed.map((value, i) => (i === index ? raw : value))
     const outcomes = questions.map((item, i) => judge(item, picks[i] ?? null, texts[i] ?? "", skipped[i] ?? false))
-    outcomes.forEach((result, i) => recordAnswer(questions[i]!.id, result))
+    outcomes.forEach((result, i) => {
+      if (isSelfGraded(questions[i]!.kind)) return
+      recordAnswer(questions[i]!.id, result)
+    })
     const scored = tally(outcomes, scoring)
     recordExam({ at: new Date().toISOString(), label: title, scoring, ...scored })
     setReport(outcomes)
@@ -98,6 +75,14 @@ export function QuizRunner({
     const id = window.setTimeout(() => setLeft((value) => value - 1), 1000)
     return () => window.clearTimeout(id)
   }, [left, exam, done, seconds])
+
+  function markReport(i: number, mark: Outcome) {
+    const id = questions[i]?.id
+    if (!id || selfRecorded.current.has(id)) return
+    selfRecorded.current.add(id)
+    recordAnswer(id, mark)
+    setReport((prev) => (prev ? prev.map((value, n) => (n === i ? mark : value)) : prev))
+  }
 
   if (questions.length === 0) {
     return (
@@ -125,7 +110,7 @@ export function QuizRunner({
             {formatPoints(scored.points)} <span className="text-2xl text-muted-foreground">/ {scored.total}</span>
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            {scored.correct} correct · {scored.wrong} wrong · {scored.skipped} skipped
+            {scored.correct} full · {scored.partial} half · {scored.wrong} wrong · {scored.skipped} skipped
           </p>
         </div>
         <ol className="space-y-3">
@@ -139,11 +124,26 @@ export function QuizRunner({
               </div>
               <p className="whitespace-pre-wrap leading-7">{item.prompt}</p>
               {item.code ? <CodeBlock code={item.code} lang="c" /> : null}
-              <p className="mt-3 text-sm leading-6">
-                <span className="font-semibold">Answer. </span>
-                {item.numeric ? `${item.numeric.value}${item.numeric.unit ? ` ${item.numeric.unit}` : ""}` : item.choices?.[item.answer]}
-              </p>
+              {isSelfGraded(item.kind) ? (
+                <ModelBlock question={item} />
+              ) : (
+                <p className="mt-3 text-sm leading-6">
+                  <span className="font-semibold">Answer. </span>
+                  {item.kind === "blank"
+                    ? item.accepted?.[0]
+                    : item.numeric
+                      ? `${item.numeric.value}${item.numeric.unit ? ` ${item.numeric.unit}` : ""}`
+                      : item.choices?.[item.answer]}
+                </p>
+              )}
               <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.explanation}</p>
+              {isSelfGraded(item.kind) && report[i] === "skip" ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button size="sm" onClick={() => markReport(i, "correct")}>Full mark</Button>
+                  <Button size="sm" variant="outline" onClick={() => markReport(i, "partial")}>Half mark</Button>
+                  <Button size="sm" variant="outline" onClick={() => markReport(i, "wrong")}>No mark</Button>
+                </div>
+              ) : null}
             </li>
           ))}
         </ol>
@@ -213,18 +213,28 @@ export function QuizRunner({
         <p className="whitespace-pre-wrap text-lg leading-8">{question.prompt}</p>
         {question.code ? <CodeBlock code={question.code} lang="c" /> : null}
 
-        {question.numeric ? (
+        {question.kind === "calc" || question.kind === "blank" ? (
           <label className="mt-4 block text-sm">
-            Answer{question.numeric.unit ? ` in ${question.numeric.unit}` : ""}
+            {question.kind === "blank" ? "Fill in the blank" : `Answer${question.numeric?.unit ? ` in ${question.numeric.unit}` : ""}`}
             <Input
-              className="mt-1 max-w-xs"
-              inputMode="decimal"
+              className="mt-1 max-w-md"
+              inputMode={question.kind === "calc" ? "decimal" : "text"}
               value={raw}
               disabled={checked}
               onChange={(event) => {
                 setRaw(event.target.value)
                 setSkipped((prev) => prev.map((value, i) => (i === index ? false : value)))
               }}
+            />
+          </label>
+        ) : isSelfGraded(question.kind) ? (
+          <label className="mt-4 block text-sm">
+            Your answer (graded against the model after you reveal it)
+            <textarea
+              className="mt-1 min-h-28 w-full rounded-lg border bg-transparent px-3 py-2 text-sm"
+              value={raw}
+              disabled={checked}
+              onChange={(event) => setRaw(event.target.value)}
             />
           </label>
         ) : (
@@ -266,30 +276,43 @@ export function QuizRunner({
           </p>
         ) : null}
 
+        {(checked || showModel) && question ? <ModelBlock question={question} /> : null}
         {checked && revealed ? (
           <div className="mt-4 rounded-xl bg-muted/70 p-4 text-sm leading-6">
             <p className="font-semibold">
-              {revealed === "correct" ? "Correct. +1." : revealed === "wrong" ? (scoring === "penalty" ? "Wrong. −0.5." : "Wrong. No mark.") : "Skipped. No mark."}
+              {revealed === "correct"
+                ? "Full mark. +1."
+                : revealed === "partial"
+                  ? "Half mark. +0.5. Penalty mode does not subtract for a partial."
+                  : revealed === "wrong"
+                    ? scoring === "penalty" && !isSelfGraded(question.kind)
+                      ? "Wrong. −0.5."
+                      : "No mark."
+                    : "Skipped. No mark."}
             </p>
-            <p className="mt-2">{question.explanation}</p>
+            {!isSelfGraded(question.kind) ? <p className="mt-2">{question.explanation}</p> : null}
           </div>
         ) : null}
 
         <div className="mt-4 flex flex-wrap gap-2">
-          {!exam && !checked ? (
+          {!exam && !checked && !showModel ? (
             <>
               <Button
                 onClick={() => {
+                  if (isSelfGraded(question.kind)) {
+                    setShowModel(true)
+                    return
+                  }
                   const result = judge(question, choice, raw, false)
-                  if (result === "skip" && !question.numeric && choice === null) return
-                  if (result === "skip" && question.numeric && parseNumber(raw) === null) return
+                  if (result === "skip" && question.kind !== "blank" && !question.numeric && choice === null) return
+                  if (result === "skip" && (question.numeric || question.kind === "blank") && raw.trim() === "") return
                   setRevealed(result)
                   recordAnswer(question.id, result)
                   setPracticeOutcomes((prev) => prev.map((value, i) => (i === index ? result : value)))
                   setSkipped((prev) => prev.map((value, i) => (i === index ? false : value)))
                 }}
               >
-                Check
+                {isSelfGraded(question.kind) ? "Show model answer" : "Check"}
               </Button>
               <Button
                 variant="outline"
@@ -304,6 +327,23 @@ export function QuizRunner({
               </Button>
             </>
           ) : null}
+          {!exam && showModel && !checked && isSelfGraded(question.kind) ? (
+            <>
+              {(["correct", "partial", "wrong"] as const).map((mark) => (
+                <Button
+                  key={mark}
+                  variant={mark === "correct" ? "default" : "outline"}
+                  onClick={() => {
+                    setRevealed(mark)
+                    recordAnswer(question.id, mark)
+                    setPracticeOutcomes((prev) => prev.map((value, i) => (i === index ? mark : value)))
+                  }}
+                >
+                  {mark === "correct" ? "Full mark" : mark === "partial" ? "Half mark" : "No mark"}
+                </Button>
+              ))}
+            </>
+          ) : null}
           {!exam && checked ? (
             <Button
               onClick={() => {
@@ -316,6 +356,7 @@ export function QuizRunner({
                 setChoice(null)
                 setRaw("")
                 setRevealed(null)
+                setShowModel(false)
               }}
             >
               {index + 1 >= questions.length ? "Finish" : "Next"}
@@ -373,5 +414,26 @@ export function QuizRunner({
         {exam && skipped[index] ? <p className="mt-3 text-sm text-muted-foreground">Marked as a skip. Choosing an answer clears it.</p> : null}
       </article>
     </section>
+  )
+}
+
+function ModelBlock({ question }: { question: Question }) {
+  return (
+    <div className="mt-4 space-y-3 rounded-xl border bg-muted/40 p-4 text-sm leading-6">
+      {question.rubric ? (
+        <p>
+          <span className="font-semibold">Rubric. </span>
+          {question.rubric}
+        </p>
+      ) : null}
+      {question.diagram?.startsWith("<svg") ? (
+        <div className="overflow-x-auto rounded-lg bg-white p-2" dangerouslySetInnerHTML={{ __html: question.diagram }} />
+      ) : question.diagram ? (
+        <pre className="overflow-x-auto rounded-lg bg-zinc-950 p-3 font-mono text-xs leading-5 text-zinc-100">{question.diagram}</pre>
+      ) : null}
+      {question.model ? (
+        <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg bg-zinc-950 p-3 font-mono text-xs leading-5 text-zinc-100">{question.model}</pre>
+      ) : null}
+    </div>
   )
 }

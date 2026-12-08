@@ -2,11 +2,11 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { modules } from "../data/modules"
+import { EXAM_MODULE_IDS, modules } from "../data/modules"
 import { questions } from "../data/questions"
 import { useProgress } from "../lib/progress"
 
-const EXAM = new Date("2026-12-17T14:00:00-05:00")
+const EXAM = new Date("2026-12-17T09:00:00-05:00")
 
 function useCountdown() {
   const [now, setNow] = useState(() => Date.now())
@@ -30,7 +30,8 @@ function percent(value: number) {
 export function Dashboard() {
   const countdown = useCountdown()
   const { state, level, overall, byModule, setScoring, reset } = useProgress()
-  const weakest = [...modules].sort((a, b) => byModule[a.id] - byModule[b.id] || modules.indexOf(a) - modules.indexOf(b)).slice(0, 3)
+  const covered = modules.filter((mod) => EXAM_MODULE_IDS.includes(mod.id))
+  const weakest = [...covered].sort((a, b) => byModule[a.id] - byModule[b.id] || covered.indexOf(a) - covered.indexOf(b)).slice(0, 3)
 
   return (
     <div className="space-y-8">
@@ -39,7 +40,10 @@ export function Dashboard() {
           <p className="text-sm font-semibold tracking-wide text-primary uppercase">York University · LE/EECS 3221 B</p>
           <h1 className="mt-2 font-heading text-4xl leading-tight sm:text-5xl">Operating Systems Study Guide</h1>
           <p className="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">
-            Final exam for Operating System Fundamentals, Fall 2026, Prof. Jia Xu. Thursday 17 December 2026. The exam is worth 60% of the course. The timer below assumes 2:00 PM Eastern. Use the registrar’s clock if the slot differs.
+            Final exam for Operating System Fundamentals, Fall 2026, Prof. Jia Xu. Thursday 17 December 2026. The exam is worth 60% of the course. The timer below assumes 9:00 AM Eastern. Use the registrar’s clock if the slot differs.
+          </p>
+          <p className="mt-3 max-w-2xl rounded-xl border bg-card px-4 py-3 text-sm leading-6">
+            Official coverage: OSC 10th edition chapters 1–7 and 9–10, the slides OS-ch1 through OS-ch7, OS-ch9, and OS-ch10, and lectures through Monday 7 December 2026. Chapter 8 (deadlocks) and file systems are not on this final. Formats include true/false, fill in the blank, short and longer answers, calculations, diagrams, and pseudo C.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button asChild>
@@ -58,7 +62,7 @@ export function Dashboard() {
           <p className="mt-2 font-heading text-4xl tabular-nums">
             {countdown.days}d {countdown.hours}h {countdown.minutes}m {countdown.seconds}s
           </p>
-          <p className="mt-2 text-sm text-muted-foreground">17 December 2026, 2:00 PM ET</p>
+          <p className="mt-2 text-sm text-muted-foreground">17 December 2026, 9:00 AM ET</p>
           <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-muted px-3 py-2 text-sm">
             <span>Negative marking (−0.5)</span>
             <button
@@ -78,7 +82,7 @@ export function Dashboard() {
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Overall mastery" value={percent(overall)} detail="Sections, questions, and cards" />
+        <Stat label="Exam coverage" value={percent(overall)} detail="Chapters 1–7, 9, and 10 only" />
         <Stat label="Level" value={`${level.level} · ${level.title}`} detail={`${state.xp} XP · ${level.into}/${level.span} to next`} />
         <Stat label="Study streak" value={state.streak ? `${state.streak} day${state.streak === 1 ? "" : "s"}` : "Start today"} detail={state.lastStudyDate ? `Last session ${state.lastStudyDate}` : "Any answer, card, or lab counts"} />
         <Stat label="Question bank" value={String(questions.length)} detail={`${state.missed.length} waiting in the missed deck`} />

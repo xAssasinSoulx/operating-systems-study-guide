@@ -10,6 +10,7 @@ export const modules: ModuleInfo[] = [
     summary:
       "Interrupts, dual-mode operation, system calls, storage hierarchy, and the difference between multiprogramming, multitasking, and multiprocessing.",
     color: "#9f1239",
+    onExam: true,
   },
   {
     id: "ch2",
@@ -20,6 +21,7 @@ export const modules: ModuleInfo[] = [
     summary:
       "OS services, APIs versus system calls, monolithic, layered, microkernel, and modular designs, plus linking and boot.",
     color: "#0f766e",
+    onExam: true,
   },
   {
     id: "ch3",
@@ -30,6 +32,7 @@ export const modules: ModuleInfo[] = [
     summary:
       "Process lifecycle, scheduling queues, context switches, fork/exec/wait, and shared memory versus message passing.",
     color: "#1d4ed8",
+    onExam: true,
   },
   {
     id: "ch4",
@@ -40,6 +43,7 @@ export const modules: ModuleInfo[] = [
     summary:
       "Thread models, pthread lifecycle, mutexes and condition variables, and the alarm_thread / alarm_mutex / alarm_cond patterns from Lab Test 2.",
     color: "#6d28d9",
+    onExam: true,
   },
   {
     id: "ch5",
@@ -50,6 +54,7 @@ export const modules: ModuleInfo[] = [
     summary:
       "Scheduling criteria, dispatch, the classic algorithms, exponential averaging, and multilevel feedback queues.",
     color: "#c2410c",
+    onExam: true,
   },
   {
     id: "ch6",
@@ -60,6 +65,7 @@ export const modules: ModuleInfo[] = [
     summary:
       "Mutual exclusion, progress, bounded waiting, Peterson, test-and-set, semaphores, monitors, and liveness failures.",
     color: "#be123c",
+    onExam: true,
   },
   {
     id: "ch7",
@@ -70,6 +76,7 @@ export const modules: ModuleInfo[] = [
     summary:
       "Bounded buffer, readers-writers, dining philosophers, and how POSIX, Linux, and Windows actually synchronize.",
     color: "#a16207",
+    onExam: true,
   },
   {
     id: "ch8",
@@ -77,11 +84,12 @@ export const modules: ModuleInfo[] = [
     courseModule: "Textbook bonus",
     title: "Deadlocks",
     subtitle: "Conditions, graphs, and the banker's algorithm",
-    badge: "Textbook Bonus",
+    badge: "Not on the final exam (bonus)",
     badgeTone: "bonus",
     summary:
-      "Not a separate eClass slide deck. Included from OSC 10th ed.: Coffman conditions, prevention versus avoidance, banker's algorithm, detection, and recovery.",
+      "Not on the 17 December 2026 final. The posted coverage is OSC chapters 1–7 and 9–10 only. Kept here as bonus practice: Coffman conditions, prevention versus avoidance, the banker's algorithm, detection, and recovery.",
     color: "#b45309",
+    onExam: false,
   },
   {
     id: "ch9",
@@ -92,6 +100,7 @@ export const modules: ModuleInfo[] = [
     summary:
       "Logical versus physical addresses, contiguous allocation, segmentation, paging, TLB effective access time, and page-table structures.",
     color: "#047857",
+    onExam: true,
   },
   {
     id: "ch10",
@@ -102,6 +111,7 @@ export const modules: ModuleInfo[] = [
     summary:
       "Page faults, FIFO / OPT / LRU, Belady's anomaly, frame allocation, working sets, and kernel allocators.",
     color: "#0369a1",
+    onExam: true,
   },
   {
     id: "fs",
@@ -109,13 +119,16 @@ export const modules: ModuleInfo[] = [
     courseModule: "Module 10",
     title: "File Systems",
     subtitle: "Interface and implementation",
-    badge: "Textbook Preview",
+    badge: "Not on this final",
     badgeTone: "preview",
     summary:
-      "Ready for Week 12 slides. File interface, directories, protection, allocation methods, free-space management, and recovery.",
+      "Chapters 13 and 14 are outside the posted final. Coverage is OSC chapters 1–7 and 9–10, through the Monday 7 December lecture. Kept as preview notes only.",
     color: "#334155",
+    onExam: false,
   },
 ]
+
+export const EXAM_MODULE_IDS = modules.filter((mod) => mod.onExam).map((mod) => mod.id)
 
 export function moduleById(id: string) {
   return modules.find((m) => m.id === id)

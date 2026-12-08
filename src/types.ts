@@ -31,7 +31,16 @@ export type Section = {
   blocks: Block[]
 }
 
-export type QuestionKind = "tf" | "mc" | "calc" | "bug"
+export type QuestionKind =
+  | "tf"
+  | "mc"
+  | "calc"
+  | "bug"
+  | "blank"
+  | "short"
+  | "long"
+  | "diagram"
+  | "code"
 
 export type Question = {
   id: string
@@ -40,11 +49,22 @@ export type Question = {
   prompt: string
   code?: string
   choices?: string[]
-  /** Index into choices for tf / mc / bug. Unused when `numeric` is set. */
+  /** Index into choices for tf / mc / bug. Unused for typed and self-graded kinds. */
   answer: number
   numeric?: { value: number; tolerance?: number; unit?: string }
+  /** Fill-in answers. Matching is case-insensitive and ignores extra spaces and punctuation. */
+  accepted?: string[]
+  /** Self-graded kinds reveal this model answer instead of an index. */
+  model?: string
+  rubric?: string
+  /** ASCII art, or an SVG document string starting with "<svg". */
+  diagram?: string
   explanation: string
   concept: string
+}
+
+export function isSelfGraded(kind: QuestionKind) {
+  return kind === "short" || kind === "long" || kind === "diagram" || kind === "code"
 }
 
 export type Flashcard = {
@@ -64,6 +84,8 @@ export type ModuleInfo = {
   badgeTone?: "bonus" | "preview"
   summary: string
   color: string
+  /** Included in the 17 December 2026 final (OSC chapters 1–7 and 9–10). */
+  onExam: boolean
 }
 
 export type ScoringMode = "standard" | "penalty"

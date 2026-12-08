@@ -1,6 +1,6 @@
 # Operating Systems Study Guide
 
-Interactive study guide for York University **LE/EECS 3221 B (Operating System Fundamentals, Fall 2026, Prof. Jia Xu)**. The final exam is **12 December 2026** and is worth **60%** of the course.
+Interactive study guide for York University **LE/EECS 3221 B (Operating System Fundamentals, Fall 2026, Prof. Jia Xu)**. The final exam is **17 December 2026** and is worth **60%** of the course. Official coverage is OSC 10th edition chapters 1–7 and 9–10, plus lectures through Monday 7 December 2026. Chapter 8 and file systems are not on the final.
 
 The guide covers the eleven modules from the course outline, grounded in Silberschatz, Galvin, and Gagne, *Operating System Concepts*, 10th edition:
 

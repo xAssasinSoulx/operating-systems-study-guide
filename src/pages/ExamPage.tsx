@@ -3,24 +3,28 @@ import { Button } from "@/components/ui/button"
 import { QuizRunner } from "../components/QuizRunner"
 import { questions } from "../data/questions"
 import { useProgress } from "../lib/progress"
-import { MODULE_IDS, type ModuleId } from "../types"
+import { EXAM_MODULE_IDS } from "../data/modules"
+import type { ModuleId, Question } from "../types"
 
 const SITTINGS = [
-  { id: "sprint", label: "Sprint", count: 15, minutes: 20, detail: "Fifteen mixed questions. A warm-up, not the final." },
-  { id: "mid", label: "Long sitting", count: 25, minutes: 45, detail: "Twenty-five questions, every chapter represented before any chapter repeats." },
-  { id: "final", label: "Boss fight", count: 33, minutes: 75, detail: "Three questions from each module. Closest thing here to a mixed final." },
+  { id: "format", label: "Final exam format", count: 16, minutes: 60, detail: "Two each of true/false, fill-in, short answer, long answer, calculation, diagram, pseudo C, and multiple choice. Chapters 1–7, 9, and 10 only. No deadlocks and no file systems." },
+  { id: "sprint", label: "Sprint", count: 15, minutes: 20, detail: "Fifteen mixed questions from the posted coverage." },
+  { id: "mid", label: "Long sitting", count: 24, minutes: 45, detail: "Every covered chapter appears before any chapter repeats." },
+  { id: "final", label: "Boss fight", count: 27, minutes: 75, detail: "Three questions from each of chapters 1–7, 9, and 10." },
 ]
 
-function mix(count: number) {
-  const buckets = new Map<ModuleId, typeof questions>()
-  for (const id of MODULE_IDS) {
-    buckets.set(id, shuffle(questions.filter((q) => q.moduleId === id)))
+const examQuestions = questions.filter((q) => EXAM_MODULE_IDS.includes(q.moduleId))
+
+function mix(count: number, pool: Question[] = examQuestions) {
+  const buckets = new Map<ModuleId, Question[]>()
+  for (const id of EXAM_MODULE_IDS) {
+    buckets.set(id, shuffle(pool.filter((q) => q.moduleId === id)))
   }
   const picked = []
   let round = 0
   while (picked.length < count) {
     let grew = false
-    for (const id of MODULE_IDS) {
+    for (const id of EXAM_MODULE_IDS) {
       const item = buckets.get(id)?.[round]
       if (item) {
         picked.push(item)
@@ -30,6 +34,21 @@ function mix(count: number) {
     }
     if (!grew) break
     round += 1
+  }
+  return shuffle(picked)
+}
+
+const FORMAT_KINDS = ["tf", "blank", "short", "long", "calc", "diagram", "code", "mc"] as const
+
+function formatPaper() {
+  const picked: Question[] = []
+  const used = new Set<string>()
+  for (const kind of FORMAT_KINDS) {
+    const pool = shuffle(examQuestions.filter((q) => q.kind === kind && !used.has(q.id)))
+    for (const item of pool.slice(0, 2)) {
+      picked.push(item)
+      used.add(item.id)
+    }
   }
   return shuffle(picked)
 }
@@ -67,7 +86,7 @@ export function ExamPage() {
         <p className="text-xs font-semibold tracking-wide text-primary uppercase">Final exam simulator</p>
         <h1 className="font-heading text-4xl">Boss fight</h1>
         <p className="mt-2 max-w-2xl leading-7 text-muted-foreground">
-          Questions are drawn round-robin across all eleven modules, so deadlock and file systems are not optional extras you can skip by accident. The clock submits the paper when it hits zero. Blank answers are skips. Wrong answers follow the marking mode you leave on.
+          The posted final covers OSC chapters 1–7 and 9–10 only, through the Monday 7 December lecture. Deadlocks and file systems are not in these papers. Final exam format mixes true/false, fill-in-the-blank, short and long answers, calculations, diagrams, and pseudo C. Short, long, diagram, and code answers are self-graded against a model and a rubric after you submit. The clock submits the paper at zero. Blanks are skips.
         </p>
       </header>
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4">
@@ -79,7 +98,7 @@ export function ExamPage() {
           {state.scoring === "penalty" ? "Penalty mode on" : "Standard mode on"}
         </Button>
       </div>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-2">
         {SITTINGS.map((item) => (
           <button
             key={item.id}
@@ -87,7 +106,7 @@ export function ExamPage() {
             className="rounded-2xl border bg-card p-4 text-left hover:border-primary"
             onClick={() => {
               setSitting(item)
-              setPaper(mix(item.count))
+              setPaper(item.id === "format" ? formatPaper() : mix(item.count))
             }}
           >
             <p className="font-heading text-2xl">{item.label}</p>

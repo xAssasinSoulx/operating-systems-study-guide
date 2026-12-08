@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { flashcards } from "../data/cards"
 import { notes } from "../data/notes"
 import { questions } from "../data/questions"
+import { EXAM_MODULE_IDS } from "../data/modules"
 import { MODULE_IDS, type ModuleId, type ScoringMode } from "../types"
 
 const KEY = "eecs3221-study-v1"
@@ -32,7 +33,7 @@ export type ExamRecord = {
 
 type State = {
   mastered: Record<string, boolean>
-  results: Record<string, "correct" | "wrong" | "skip">
+  results: Record<string, "correct" | "wrong" | "skip" | "partial">
   missed: string[]
   cards: Record<string, number>
   xp: number
@@ -128,7 +129,7 @@ type Api = {
   overall: number
   byModule: Record<ModuleId, number>
   toggleSection: (moduleId: ModuleId, sectionId: string) => void
-  recordAnswer: (id: string, result: "correct" | "wrong" | "skip") => void
+  recordAnswer: (id: string, result: "correct" | "wrong" | "skip" | "partial") => void
   gradeCard: (id: string, gotIt: boolean) => void
   setTheme: (theme: "light" | "dark") => void
   setScoring: (scoring: ScoringMode) => void
@@ -152,7 +153,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       ModuleId,
       number
     >
-    const overall = MODULE_IDS.reduce((sum, id) => sum + byModule[id], 0) / MODULE_IDS.length
+    const overall = EXAM_MODULE_IDS.reduce((sum, id) => sum + byModule[id], 0) / EXAM_MODULE_IDS.length
     return {
       state,
       level: levelProgress(state.xp),
