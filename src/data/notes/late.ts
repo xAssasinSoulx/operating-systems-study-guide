@@ -325,7 +325,7 @@ export const ch10: Section[] = [
       {
         type: "def",
         term: "Global versus local replacement",
-        text: "Global: a process may take a frame from another process. Throughput is often higher, and one runaway process can steal the machine. Local: a process replaces only inside its own frames. Its fault rate is its own fault, and idle frames in another process cannot be borrowed.",
+        text: "Global: a process may take a frame from another process. Throughput is generally higher, because idle frames can be borrowed, and one runaway process can steal the machine. Local: a process replaces only inside its own frames. Its fault rate is its own, and unused frames elsewhere sit idle, so local replacement does not generally give greater throughput. The official sample marks that claim false.",
       },
       {
         type: "def",

@@ -47,6 +47,9 @@ export function Dashboard() {
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button asChild>
+              <Link to="/sample">Official sample questions</Link>
+            </Button>
+            <Button variant="outline" asChild>
               <Link to="/exam">Start a boss fight</Link>
             </Button>
             <Button variant="outline" asChild>

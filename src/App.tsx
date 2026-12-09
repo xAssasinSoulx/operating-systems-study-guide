@@ -12,6 +12,7 @@ import { MemoryLab } from "./pages/labs/MemoryLab"
 import { PageLab } from "./pages/labs/PageLab"
 import { SchedulingLab } from "./pages/labs/SchedulingLab"
 import { SyncLab } from "./pages/labs/SyncLab"
+import { OfficialSamplePage } from "./pages/OfficialSamplePage"
 import { QuizHome, QuizSession } from "./pages/QuizPage"
 import { StudyIndex, StudyPage } from "./pages/StudyPage"
 
@@ -29,6 +30,7 @@ export default function App() {
               <Route path="/quiz" element={<QuizHome />} />
               <Route path="/quiz/:moduleId" element={<QuizSession />} />
               <Route path="/exam" element={<ExamPage />} />
+              <Route path="/sample" element={<OfficialSamplePage />} />
               <Route path="/cards" element={<CardsHome />} />
               <Route path="/cards/:moduleId" element={<CardDeck />} />
               <Route path="/formulas" element={<FormulaPage />} />

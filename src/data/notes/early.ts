@@ -114,7 +114,7 @@ export const ch1: Section[] = [
       {
         type: "def",
         term: "Storage hierarchy",
-        text: "Registers → cache → main memory → nonvolatile secondary storage (SSD/HDD) → tertiary/offline storage. Each step down is larger, slower, and cheaper per byte.",
+        text: "Registers → cache → main memory → nonvolatile secondary storage (SSD/HDD) → tertiary/offline storage. Each step down is larger, slower, and cheaper per bit. A higher level is never cheaper per bit than the level below it. That is why the sample statement about cost per bit is true.",
       },
       {
         type: "def",
@@ -139,7 +139,7 @@ export const ch1: Section[] = [
       {
         type: "def",
         term: "Direct memory access (DMA)",
-        text: "A device controller transfers a block between the device and main memory without the CPU copying each byte. The CPU is interrupted only when the whole transfer finishes.",
+        text: "A device controller transfers a block between the device and main memory without the CPU copying each byte. The CPU is interrupted once when the block finishes. “Without using any interrupts” is false: the completion interrupt is how the kernel learns the transfer is done.",
       },
       {
         type: "def",
@@ -533,12 +533,12 @@ if (pid < 0) {
       {
         type: "def",
         term: "Direct communication",
-        text: "Each message names the recipient or sender process. The link is between exactly two processes.",
+        text: "Each message names the recipient or sender process. The link is between exactly two processes, and it is established automatically for every pair that wants to communicate. The processes must know each other’s identity.",
       },
       {
         type: "def",
         term: "Indirect communication",
-        text: "Messages go to a mailbox (port). Many processes may send or receive. The link is between a process and a mailbox.",
+        text: "Messages go to a mailbox (port). Many processes may send or receive. A link exists only when the processes share that mailbox. It is not established automatically just because a process sends or receives. That automatic rule belongs to direct communication.",
       },
       {
         type: "def",

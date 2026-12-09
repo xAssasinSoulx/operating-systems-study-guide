@@ -2,6 +2,27 @@ import type { Section } from "../../types"
 
 export const gapCh1: Section[] = [
   {
+    id: "smp",
+    title: "SMP, AMP, and what is loaded at power-on",
+    blocks: [
+      {
+        type: "def",
+        term: "Symmetric multiprocessing (SMP)",
+        text: "Each processor runs the same kernel and schedules itself. There is no master processor and no slave. A process or thread can run on any CPU. This is the usual multicore laptop and server.",
+      },
+      {
+        type: "def",
+        term: "Asymmetric multiprocessing (AMP)",
+        text: "One master processor runs the kernel and assigns work to slave processors. The master-slave relationship is exactly what SMP does not have.",
+      },
+      {
+        type: "trap",
+        title: "The kernel is not sitting in RAM at power-on",
+        text: "Firmware in ROM runs first and loads a boot loader. The boot loader loads the kernel. The sample statement that the kernel is normally pre-loaded and ready the instant power comes on is false.",
+      },
+    ],
+  },
+  {
     id: "components-amdahl",
     title: "Four components, and Amdahl’s law",
     blocks: [
@@ -35,6 +56,44 @@ export const gapCh1: Section[] = [
 ]
 
 export const gapCh3: Section[] = [
+  {
+    id: "inout-buffer",
+    title: "Bounded buffer with in and out, and no semaphores",
+    blocks: [
+      {
+        type: "intuition",
+        text: "The textbook’s first producer-consumer buffer does not use a counter or a semaphore. It uses two indices. The producer writes at in and then advances in. The consumer reads at out and then advances out. Empty is in == out. Full is the next slot after in being out. That full test wastes one slot, so a buffer of size N holds at most N − 1 items.",
+      },
+      {
+        type: "code",
+        lang: "c",
+        caption: "The shared-memory solution the sample asks you to write. The sample answer uses BUFFER_SIZE 10. The numerical trace in the same handout uses 9. The rule is the same either way.",
+        code: `#define BUFFER_SIZE 10
+item buffer[BUFFER_SIZE];
+int in = 0, out = 0;
+
+/* producer */
+while (true) {
+    while (((in + 1) % BUFFER_SIZE) == out)
+        ; /* full: one slot stays empty */
+    buffer[in] = next_produced;
+    in = (in + 1) % BUFFER_SIZE;
+}
+
+/* consumer */
+while (true) {
+    while (in == out)
+        ; /* empty */
+    next_consumed = buffer[out];
+    out = (out + 1) % BUFFER_SIZE;
+}`,
+      },
+      {
+        type: "p",
+        text: "With BUFFER_SIZE 9 the producer can run until (in + 1) % 9 == out, so at most 8 items are in the buffer. After six produces, in is 6 and out is 0. Two consumes leave out at 2. The producer can then move in through 7, 8, 0, and 1, four more times, and stops with in = 1 and out = 2. The consumer can then drain every remaining item and the ones just produced, eight times, and stops with out = 1, meeting in.",
+      },
+    ],
+  },
   {
     id: "cooperate",
     title: "Why processes cooperate",
