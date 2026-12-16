@@ -50,6 +50,7 @@ export function Dashboard() {
             <Button asChild>
               <Link to="/review">Final review checklist</Link>
             </Button>
+            <Button variant="outline" asChild><Link to="/workbook">Problem workbook</Link></Button>
             <Button variant="outline" asChild>
               <Link to="/exam">Timed mock</Link>
             </Button>

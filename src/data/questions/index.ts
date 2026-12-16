@@ -1,4 +1,5 @@
 import type { ModuleId, Question } from "../../types"
+import { workbookQuestions } from "../workbook"
 import { finalQuestions } from "./final"
 import { formatQuestions } from "./formats"
 import { officialSample, sampleStyle } from "./sample"
@@ -16,6 +17,7 @@ export const questions: Question[] = [
   ...finalQuestions,
   ...officialSample,
   ...sampleStyle,
+  ...workbookQuestions,
 ]
 
 export function questionsFor(moduleId: ModuleId) {

@@ -5,6 +5,7 @@ import { QuizRunner } from "../components/QuizRunner"
 import { moduleById, modules } from "../data/modules"
 import { questions } from "../data/questions"
 import { useProgress } from "../lib/progress"
+import { workbookQuestions } from "../data/workbook"
 import { finalQuestions } from "../data/questions/final"
 import { examQuestions, formats, shuffle } from "../lib/paper"
 
@@ -34,10 +35,15 @@ export function QuizHome() {
         ))}
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        <Link to="/workbook" className="rounded-2xl border border-primary bg-card p-4">
+          <p className="text-xs text-muted-foreground">27 textbook exercises · 9 original challenges</p>
+          <p className="font-heading text-xl">Problem workbook</p>
+          <p className="mt-1 text-sm text-muted-foreground">{workbookQuestions.length} parts with hints and worked solutions</p>
+        </Link>
         <Link to="/quiz/checkup" className="rounded-2xl border border-primary bg-card p-4">
           <p className="text-xs text-muted-foreground">Chapters 1–7, 9 and 10</p>
           <p className="font-heading text-xl">Final review set</p>
-          <p className="mt-1 text-sm text-muted-foreground">{finalQuestions.length} new problems across all nine chapters</p>
+          <p className="mt-1 text-sm text-muted-foreground">{finalQuestions.length} review questions across all nine chapters</p>
         </Link>
         {modules.map((mod) => (
           <Link key={mod.id} to={`/quiz/${mod.id}`} className="rounded-2xl border bg-card p-4 hover:border-primary">
@@ -56,13 +62,14 @@ export function QuizSession() {
   const { state } = useProgress()
   const [runId, setRunId] = useState(0)
   const format = Object.entries(formats).find(([kind]) => moduleId === "format-" + kind)
-  const missed = moduleId === "missed" || moduleId === "final-missed"
+  const missed = moduleId === "missed" || moduleId === "final-missed" || moduleId === "workbook-missed"
   const bank = useMemo(() => {
     if (format) return shuffle(examQuestions.filter((q) => q.kind === format[0]))
     if (moduleId === "checkup") return shuffle(finalQuestions)
     if (missed) {
       const ids = new Set(state.missed)
-      return shuffle((moduleId === "final-missed" ? examQuestions : questions).filter((q) => ids.has(q.id)))
+      const pool = moduleId === "workbook-missed" ? workbookQuestions : moduleId === "final-missed" ? examQuestions : questions
+      return shuffle(pool.filter((q) => ids.has(q.id)))
     }
     return shuffle(questions.filter((q) => q.moduleId === moduleId))
     // runId lets "try again" reshuffle; missed deck should refresh when the user restarts

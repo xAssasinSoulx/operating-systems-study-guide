@@ -46,6 +46,7 @@ export type Question = {
   id: string
   moduleId: ModuleId
   kind: QuestionKind
+  problemId?: string
   prompt: string
   code?: string
   choices?: string[]

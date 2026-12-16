@@ -21,7 +21,8 @@ export function ReviewPage() {
         <p className="max-w-3xl text-sm leading-6 text-muted-foreground">The notice includes OSC 10th edition chapters 1–7 and 9–10, every slide in the nine decks and lectures through December 7 inclusive. Check your own lecture notes for oral examples. The seven named question formats are possibilities. Counts and time limits here are for practice.</p>
         <div className="flex flex-wrap gap-2 print:hidden">
           <Button asChild><Link to="/sample">Official sample</Link></Button>
-          <Button variant="outline" asChild><Link to="/quiz/checkup">{finalQuestions.length} new problems</Link></Button>
+          <Button variant="outline" asChild><Link to="/workbook">Problem workbook</Link></Button>
+          <Button variant="outline" asChild><Link to="/quiz/checkup">{finalQuestions.length} review questions</Link></Button>
           <Button variant="outline" asChild><Link to="/quiz">Practice by format</Link></Button>
           <Button variant="outline" asChild><Link to="/exam">Timed mock</Link></Button>
           <Button variant="outline" asChild><Link to="/quiz/final-missed">Retry misses ({missed})</Link></Button>
@@ -53,6 +54,7 @@ export function ReviewPage() {
               </ul>
               <div className="flex flex-wrap gap-4 text-sm font-semibold text-primary print:hidden">
                 <Link to={`/study/${id}`}>All {notes[id].length} sections</Link>
+                <Link to={`/workbook?chapter=${id}`}>Worked problems</Link>
                 <Link to={`/quiz/${id}`}>Quiz</Link>
                 <Link to={`/cards/${id}`}>Cards</Link>
               </div>

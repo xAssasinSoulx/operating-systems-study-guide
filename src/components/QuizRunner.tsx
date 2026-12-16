@@ -104,7 +104,7 @@ export function QuizRunner({
       <section className="rounded-2xl border bg-card p-6">
         <h1 className="font-heading text-3xl">{title}</h1>
         <p className="mt-2 leading-7 text-muted-foreground">
-          The missed deck is empty. Questions you get wrong in the quiz or the boss fight collect here until you answer them correctly.
+          No missed questions in this set. Wrong and partial answers stay here until you answer them correctly.
         </p>
       </section>
     )
@@ -162,7 +162,9 @@ export function QuizRunner({
                 </p>
               )}
               <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{item.explanation}</p>
-              <Link className="text-sm text-primary hover:underline" to={`/study/${item.moduleId}`}>Review {item.concept} in {moduleById(item.moduleId)?.chapterLabel}</Link>
+              <Link className="text-sm text-primary hover:underline" to={item.problemId ? `/workbook/${item.problemId}` : `/study/${item.moduleId}`}>
+                {item.problemId ? "Open the complete problem" : `Review ${item.concept} in ${moduleById(item.moduleId)?.chapterLabel}`}
+              </Link>
               {pending(i) ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button size="sm" onClick={() => markReport(i, "correct")}>Full mark</Button>

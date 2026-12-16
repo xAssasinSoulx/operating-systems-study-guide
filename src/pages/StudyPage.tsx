@@ -66,6 +66,7 @@ export function StudyPage() {
           ))}
         </nav>
         <div className="mt-4 flex flex-col gap-2 text-sm">
+          {mod.onExam && <Link className="text-primary hover:underline" to={`/workbook?chapter=${mod.id}`}>Worked exercises and challenge</Link>}
           <Link className="underline-offset-4 hover:underline" to={`/quiz/${mod.id}`}>Quiz this chapter</Link>
           <Link className="underline-offset-4 hover:underline" to={`/cards/${mod.id}`}>Flashcards</Link>
         </div>

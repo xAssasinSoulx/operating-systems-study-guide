@@ -25,5 +25,12 @@ export default defineConfig({
   },
   build: {
     chunkSizeWarningLimit: 800,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: 'workbook', test: /src[\\/]data[\\/]workbook[\\/]/ }],
+        },
+      },
+    },
   },
 })

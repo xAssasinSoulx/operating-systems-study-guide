@@ -26,10 +26,15 @@ export function shuffle<T>(items: T[]) {
 export function mix(count: number) {
   const buckets = EXAM_MODULE_IDS.map((id) => shuffle(examQuestions.filter((q) => q.moduleId === id)))
   const picked: Question[] = []
+  const used = new Set<string>()
   while (picked.length < count && buckets.some((bucket) => bucket.length)) {
     for (const bucket of shuffle(buckets)) {
-      const item = bucket.pop()
-      if (item) picked.push(item)
+      let item = bucket.pop()
+      while (item?.problemId && used.has(item.problemId)) item = bucket.pop()
+      if (item) {
+        picked.push(item)
+        if (item.problemId) used.add(item.problemId)
+      }
       if (picked.length === count) break
     }
   }
@@ -46,10 +51,13 @@ const extra: QuestionKind[] = ["tf", "blank", "short", "long", "diagram", "calc"
 export function formatPaper() {
   const pool = shuffle(examQuestions)
   const picked: Question[] = []
+  const used = new Set<string>()
   function take(kind: QuestionKind, chapter?: string) {
-    const index = pool.findIndex((q) => q.kind === kind && (!chapter || q.moduleId === chapter))
+    const index = pool.findIndex((q) => q.kind === kind && (!chapter || q.moduleId === chapter) && (!q.problemId || !used.has(q.problemId)))
     if (index < 0) throw new Error(`Missing ${kind} question for ${chapter ?? "final"}`)
-    picked.push(pool.splice(index, 1)[0]!)
+    const question = pool.splice(index, 1)[0]!
+    if (question.problemId) used.add(question.problemId)
+    picked.push(question)
   }
   for (const id of EXAM_MODULE_IDS) take(core[id], id)
   for (const kind of extra) take(kind)

@@ -4,6 +4,7 @@ import { Shell } from "./components/Shell"
 import { ProgressProvider } from "./lib/progress"
 import { CardDeck, CardsHome } from "./pages/CardsPage"
 import { Dashboard } from "./pages/Dashboard"
+import { WorkbookPage } from "./pages/WorkbookPage"
 import { ReviewPage } from "./pages/ReviewPage"
 import { ExamPage } from "./pages/ExamPage"
 import { FormulaPage } from "./pages/FormulaPage"
@@ -30,6 +31,7 @@ export default function App() {
               <Route path="/study/:moduleId/:sectionId" element={<StudyPage />} />
               <Route path="/quiz" element={<QuizHome />} />
               <Route path="/quiz/:moduleId" element={<QuizSession />} />
+              <Route path="/workbook/:problemId?" element={<WorkbookPage />} />
               <Route path="/review" element={<ReviewPage />} />
               <Route path="/exam" element={<ExamPage />} />
               <Route path="/sample" element={<OfficialSamplePage />} />

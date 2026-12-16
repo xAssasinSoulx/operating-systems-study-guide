@@ -7,12 +7,18 @@ York University, Fall 2026, Prof. Jia Xu. The Section B notice covers chapters 1
 ## How to study
 
 1. Try the 39 tasks on **Final review** without looking at the notes. Each link opens the relevant section. The checklist uses the same progress as the notes.
-2. Attempt the sample and the 38 new problems. Use **Quiz** to isolate calculations, diagrams, pseudo C or any other named format.
+2. Attempt the sample and the 38-question review set. Use **Quiz** to isolate calculations, diagrams, pseudo C or any other named format.
 3. Work through the labs on paper first. Start with the slide 20 schedule and the Chapter 10 reference string. Change the frame count and compare the clock bits, FIFO, LRU and OPT.
 4. Take the seven-format mock. For handwritten answers enter “on paper” so the rubric appears for self-grading. Finish marking before leaving the report. Only aggregate scores and progress persist.
 5. Retry missed or partially correct answers. Print the formula sheet or checklist from the browser. On flashcards, Space flips, Left requeues and Right marks a card learned.
 
 The notice lists possible formats and allows others. The timed papers, distribution of questions, partial credit and optional penalty are practice settings. Verify the exam slot with the registrar. The dashboard retains the original December 17 countdown with an assumed 9 AM Eastern start.
+
+## [Problem workbook](https://xassasinsoulx.github.io/operating-systems-study-guide/#/workbook)
+
+Each chapter has three selected OSC 10th edition exercises and an original four-part challenge. The 117 individually graded parts count toward the 451-question final bank. The workbook groups them by problem, and shuffled questions repeat the setup so they stand alone. Timed mocks draw at most one part per workbook problem.
+
+The exercise numbers refer to the supplied textbook. Prompts are paraphrased, part letters are local, and the guide adds follow-ups and original solutions. For a paper attempt, print the blank worksheet. Select **Show all solutions** before printing to include the worked key. Grades persist on this browser. Draft responses last until you leave the worksheet.
 
 ## Coverage
 
@@ -30,7 +36,7 @@ The notice lists possible formats and allows others. The timed papers, distribut
 
 The page map uses the supplied editions. The Chapter 6 file is named `ch6.pdf` locally. Check the course site for later revisions and supplement the guide with any lecture-only examples. The original study notes and exercises do not require the PDFs at runtime.
 
-Chapter 8 and file-system chapters 13–14 remain optional. Liveness, semaphore deadlocks and dining philosophers in chapters 6–7 are still in scope. The final bank contains 334 questions and 234 flashcards. Progress is saved in localStorage on the current browser and origin.
+Chapter 8 and file-system chapters 13–14 remain optional. Liveness, semaphore deadlocks and dining philosophers in chapters 6–7 are still in scope. The final bank contains 451 questions and 234 flashcards. Progress is saved in localStorage on the current browser and origin.
 
 ## Run it locally
 
