@@ -26,7 +26,7 @@ export const ch9: Section[] = [
         rows: [
           ["Compile time", "Compiler emits absolute physical addresses", "Only if the process stays where the compiler assumed"],
           ["Load time", "Loader relocates the program as it is loaded", "The process must be reloaded to move"],
-          ["Execution time", "MMU translates on each reference", "Yes. This is required for swapping and compaction"],
+          ["Execution time", "MMU translates on each reference", "Yes. Allows compaction and swap-in at a new base"],
         ],
       },
       {
@@ -139,7 +139,7 @@ export const ch9: Section[] = [
       {
         type: "def",
         term: "ASID",
-        text: "Address-space identifier stored in the TLB entry so entries from different processes can coexist. Without it, the TLB must be flushed on every context switch.",
+        text: "Address-space identifier stored in the TLB entry so entries from different processes can coexist. Without tags, stale process-specific entries must be invalidated when changing address spaces.",
       },
       {
         type: "formula",
@@ -356,7 +356,7 @@ export const ch10: Section[] = [
       {
         type: "def",
         term: "Buddy allocator",
-        text: "Kernel physical-page allocator. Blocks are powers of two. A request is rounded up and a block is split until it fits. Buddies are coalesced when both are free. Allocation is fast and external fragmentation is avoided; internal fragmentation can be almost 50 percent for an unlucky size.",
+        text: "Kernel physical-page allocator. Blocks are powers of two. A request is rounded up and a block is split until it fits. Buddies are coalesced when both are free. Coalescing reduces external fragmentation but a large contiguous request can still fail. Internal fragmentation can be almost 50 percent for an unlucky size.",
       },
       {
         type: "def",

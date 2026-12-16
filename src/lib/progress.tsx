@@ -174,8 +174,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       recordAnswer: (id, result) => {
         setState((prev) => {
           const studied = withStudy(prev)
+          if (result === "skip") return studied
           const missed = studied.missed.filter((item) => item !== id)
-          if (result === "wrong") missed.push(id)
+          if (result !== "correct") missed.push(id)
           const xp = studied.xp + (result === "correct" ? 12 : result === "wrong" ? 2 : 0)
           return { ...studied, results: { ...studied.results, [id]: result }, missed, xp }
         })
@@ -203,7 +204,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       recordExam: (exam) => {
         setState((prev) => {
           const studied = withStudy(prev)
-          return { ...studied, exams: [exam, ...studied.exams].slice(0, 8), xp: studied.xp + 25 }
+          const existing = studied.exams.some((item) => item.at === exam.at)
+          const exams = [exam, ...studied.exams.filter((item) => item.at !== exam.at)].slice(0, 8)
+          return { ...studied, exams, xp: studied.xp + (existing ? 0 : 25) }
         })
       },
       reset: () => setState((prev) => ({ ...defaultState(), theme: prev.theme })),

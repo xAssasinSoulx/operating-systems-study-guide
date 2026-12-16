@@ -1,4 +1,5 @@
 import type { Flashcard, ModuleId } from "../types"
+import { EXAM_MODULE_IDS } from "./modules"
 import { notes } from "./notes"
 
 export const flashcards: Flashcard[] = (Object.entries(notes) as [ModuleId, (typeof notes)[ModuleId]][]).flatMap(
@@ -30,7 +31,8 @@ export const flashcards: Flashcard[] = (Object.entries(notes) as [ModuleId, (typ
     ),
 )
 
-export function cardsFor(moduleId: ModuleId | "all") {
+export function cardsFor(moduleId: ModuleId | "all" | "final") {
+  if (moduleId === "final") return flashcards.filter((card) => EXAM_MODULE_IDS.includes(card.moduleId))
   if (moduleId === "all") return flashcards
   return flashcards.filter((card) => card.moduleId === moduleId)
 }

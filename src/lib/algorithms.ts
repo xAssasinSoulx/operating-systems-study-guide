@@ -67,11 +67,14 @@ export function schedule(
             ? "SRTF (preemptive SJF). At every time unit, run the arrived process with the shortest remaining burst."
             : "FCFS. Run in arrival order. A running process is not preempted."
 
-  if (input.length === 0 || input.some((p) => p.burst <= 0 || p.arrival < 0)) {
-    return emptyResult(false, "Every process needs a non-negative arrival and a burst of at least 1.")
+  if (new Set(input.map((p) => p.id)).size !== input.length || input.some((p) => !p.id.trim() || p.id === "idle")) {
+    return emptyResult(false, "Use unique process names. The label idle is reserved.")
   }
-  if (algo === "rr" && quantum < 1) {
-    return emptyResult(false, "Quantum must be at least 1.")
+  if (input.length === 0 || input.some((p) => !Number.isSafeInteger(p.burst) || !Number.isSafeInteger(p.arrival) || p.burst <= 0 || p.arrival < 0)) {
+    return emptyResult(false, "Every process needs a non-negative integer arrival and a positive integer burst.")
+  }
+  if (algo === "rr" && (!Number.isSafeInteger(quantum) || quantum < 1)) {
+    return emptyResult(false, "Quantum must be a positive integer.")
   }
 
   type Row = Proc & { rem: number; first: number; completion: number }
@@ -255,17 +258,22 @@ export type FrameStep = {
   frames: (number | null)[]
   fault: boolean
   evicted: number | null
+  clock?: { bits: number[]; hand: number }
 }
 
 /** Tie break for OPT and LRU: evict the lowest frame index among equal victims. */
 export function replacePages(
   reference: number[],
   frameCount: number,
-  algo: "fifo" | "lru" | "opt",
+  algo: "fifo" | "lru" | "opt" | "clock",
 ): FrameStep[] {
   const frames: (number | null)[] = Array.from({ length: frameCount }, () => null)
   const stamp: number[] = Array.from({ length: frameCount }, () => -1)
   const steps: FrameStep[] = []
+  if (!Number.isInteger(frameCount) || frameCount < 1) return steps
+  const bits = Array<number>(frameCount).fill(0)
+  let hand = 0
+  const snapshot = () => algo === "clock" ? { clock: { bits: [...bits], hand } } : {}
 
   const find = (page: number) => frames.findIndex((f) => f === page)
 
@@ -273,13 +281,20 @@ export function replacePages(
     const hitAt = find(page)
     if (hitAt >= 0) {
       if (algo === "lru") stamp[hitAt] = time
-      steps.push({ page, frames: [...frames], fault: false, evicted: null })
+      if (algo === "clock") bits[hitAt] = 1
+      steps.push({ page, frames: [...frames], fault: false, evicted: null, ...snapshot() })
       return
     }
     let victim = frames.findIndex((f) => f === null)
     let evicted: number | null = null
     if (victim < 0) {
-      if (algo === "fifo" || algo === "lru") {
+      if (algo === "clock") {
+        while (bits[hand]) {
+          bits[hand] = 0
+          hand = (hand + 1) % frameCount
+        }
+        victim = hand
+      } else if (algo === "fifo" || algo === "lru") {
         let best = 0
         for (let i = 1; i < frames.length; i++) {
           if (stamp[i]! < stamp[best]!) best = i
@@ -301,7 +316,11 @@ export function replacePages(
     }
     frames[victim] = page
     stamp[victim] = time
-    steps.push({ page, frames: [...frames], fault: true, evicted })
+    if (algo === "clock") {
+      bits[victim] = 1
+      hand = (victim + 1) % frameCount
+    }
+    steps.push({ page, frames: [...frames], fault: true, evicted, ...snapshot() })
   })
   return steps
 }

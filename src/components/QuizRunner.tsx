@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
+import { Link } from "react-router-dom"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -7,8 +8,6 @@ import { formatPoints, judge, tally, type Outcome } from "../lib/grade"
 import { useProgress } from "../lib/progress"
 import { isSelfGraded, type Question } from "../types"
 import { CodeBlock } from "./Rich"
-
-export { formatPoints, tally }
 
 function guessValue(choices: number) {
   return 1 / choices - 0.5 * (1 - 1 / choices)
@@ -19,11 +18,13 @@ export function QuizRunner({
   questions,
   mode,
   seconds,
+  onExit,
 }: {
   title: string
   questions: Question[]
   mode: "practice" | "exam" | "review"
   seconds?: number
+  onExit?: () => void
 }) {
   const { state, recordAnswer, recordExam, setScoring } = useProgress()
   const scoring = state.scoring
@@ -41,6 +42,8 @@ export function QuizRunner({
   const [done, setDone] = useState(false)
   const [report, setReport] = useState<Outcome[] | null>(null)
   const [left, setLeft] = useState(seconds ?? 0)
+  const submittedAt = useRef("")
+  const [deadline] = useState(() => Date.now() + (seconds ?? 0) * 1000)
   const recorded = useRef(false)
 
   const question = questions[index]
@@ -48,40 +51,52 @@ export function QuizRunner({
   function finish() {
     if (recorded.current) return
     recorded.current = true
+    window.scrollTo(0, 0)
+    const picks = picked.map((value, i) => (i === index ? choice : value))
+    const texts = typed.map((value, i) => (i === index ? raw : value))
+    setPicked(picks)
+    setTyped(texts)
     if (!exam) {
       setReport(practiceOutcomes.map((item) => item ?? "skip"))
       setDone(true)
       return
     }
-    const picks = picked.map((value, i) => (i === index ? choice : value))
-    const texts = typed.map((value, i) => (i === index ? raw : value))
     const outcomes = questions.map((item, i) => judge(item, picks[i] ?? null, texts[i] ?? "", skipped[i] ?? false))
     outcomes.forEach((result, i) => {
       if (isSelfGraded(questions[i]!.kind)) return
       recordAnswer(questions[i]!.id, result)
     })
     const scored = tally(outcomes, scoring)
-    recordExam({ at: new Date().toISOString(), label: title, scoring, ...scored })
+    submittedAt.current = new Date().toISOString()
+    recordExam({ at: submittedAt.current, label: title, scoring, ...scored })
     setReport(outcomes)
     setDone(true)
   }
 
+  const submitOnTimeout = useEffectEvent(finish)
   useEffect(() => {
     if (!exam || done || !seconds) return
-    if (left <= 0) {
-      finish()
-      return
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      setLeft(remaining)
+      if (remaining === 0) submitOnTimeout()
     }
-    const id = window.setTimeout(() => setLeft((value) => value - 1), 1000)
-    return () => window.clearTimeout(id)
-  }, [left, exam, done, seconds])
+    const id = window.setInterval(tick, 1000)
+    document.addEventListener("visibilitychange", tick)
+    return () => {
+      window.clearInterval(id)
+      document.removeEventListener("visibilitychange", tick)
+    }
+  }, [deadline, exam, done, seconds])
 
   function markReport(i: number, mark: Outcome) {
     const id = questions[i]?.id
     if (!id || selfRecorded.current.has(id)) return
     selfRecorded.current.add(id)
     recordAnswer(id, mark)
-    setReport((prev) => (prev ? prev.map((value, n) => (n === i ? mark : value)) : prev))
+    const revised = report!.map((value, n) => (n === i ? mark : value))
+    setReport(revised)
+    recordExam({ at: submittedAt.current, label: title, scoring, ...tally(revised, scoring) })
   }
 
   if (questions.length === 0) {
@@ -97,6 +112,8 @@ export function QuizRunner({
 
   if (done && report) {
     const scored = tally(report, scoring)
+    const pending = (i: number) => exam && isSelfGraded(questions[i].kind) && typed[i].trim() && !skipped[i] && report[i] === "skip"
+    const unmarked = report.filter((_, i) => pending(i)).length
     return (
       <section className="space-y-4">
         <header>
@@ -110,8 +127,13 @@ export function QuizRunner({
             {formatPoints(scored.points)} <span className="text-2xl text-muted-foreground">/ {scored.total}</span>
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            {scored.correct} full · {scored.partial} half · {scored.wrong} wrong · {scored.skipped} skipped
+            {scored.correct} full · {scored.partial} half · {scored.wrong} wrong · {scored.skipped - unmarked} skipped · {unmarked} awaiting self-grade
           </p>
+        </div>
+        {unmarked > 0 && <p className="text-sm font-medium">Provisional score. Compare your written answers below with the rubrics. Each mark updates your history.</p>}
+        <div className="flex flex-wrap gap-3">
+          {onExit && <Button onClick={onExit}>Back to exam history</Button>}
+          <Button asChild variant="outline"><Link to="/quiz/missed">Review missed questions</Link></Button>
         </div>
         <ol className="space-y-3">
           {questions.map((item, i) => (
@@ -119,11 +141,14 @@ export function QuizRunner({
               <div className="mb-2 flex flex-wrap gap-2">
                 <Badge variant="outline">{moduleById(item.moduleId)?.title}</Badge>
                 <Badge variant={report[i] === "correct" ? "secondary" : report[i] === "wrong" ? "destructive" : "outline"}>
-                  {report[i]}
+                  {pending(i) ? "Self-grade" : report[i]}
                 </Badge>
               </div>
               <p className="whitespace-pre-wrap leading-7">{item.prompt}</p>
               {item.code ? <CodeBlock code={item.code} lang="c" /> : null}
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-6"><strong>Your answer · </strong>
+                {skipped[i] ? "Skipped" : picked[i] != null ? item.choices?.[picked[i]] : typed[i].trim() || "Blank"}
+              </p>
               {isSelfGraded(item.kind) ? (
                 <ModelBlock question={item} />
               ) : (
@@ -136,12 +161,13 @@ export function QuizRunner({
                       : item.choices?.[item.answer]}
                 </p>
               )}
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.explanation}</p>
-              {isSelfGraded(item.kind) && report[i] === "skip" ? (
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{item.explanation}</p>
+              <Link className="text-sm text-primary hover:underline" to={`/study/${item.moduleId}`}>Review {item.concept} in {moduleById(item.moduleId)?.chapterLabel}</Link>
+              {pending(i) ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button size="sm" onClick={() => markReport(i, "correct")}>Full mark</Button>
                   <Button size="sm" variant="outline" onClick={() => markReport(i, "partial")}>Half mark</Button>
-                  <Button size="sm" variant="outline" onClick={() => markReport(i, "wrong")}>No mark</Button>
+                  <Button size="sm" variant="outline" onClick={() => markReport(i, "wrong")}>{scoring === "penalty" ? "Wrong (−0.5)" : "No mark"}</Button>
                 </div>
               ) : null}
             </li>
@@ -173,13 +199,13 @@ export function QuizRunner({
             {exam && seconds ? ` · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : ""}
             {!exam && live.total > 0 ? ` · ${formatPoints(live.points)} / ${live.total}` : ""}
           </p>
-          <button
+          {!exam && <button
             type="button"
             className="mt-1 text-xs underline-offset-4 hover:underline"
             onClick={() => setScoring(scoring === "penalty" ? "standard" : "penalty")}
           >
             {scoring === "penalty" ? "Negative marking on" : "Negative marking off"}
-          </button>
+          </button>}
         </div>
       </header>
 
@@ -191,6 +217,7 @@ export function QuizRunner({
               type="button"
               className={`size-8 rounded-md border text-xs ${i === index ? "bg-primary text-primary-foreground" : skipped[i] || picked[i] !== null || typed[i] ? "bg-muted" : ""}`}
               onClick={() => {
+                if (i === index) return
                 setPicked((prev) => prev.map((value, n) => (n === index ? choice : value)))
                 setTyped((prev) => prev.map((value, n) => (n === index ? raw : value)))
                 setIndex(i)
@@ -208,7 +235,7 @@ export function QuizRunner({
         <div className="mb-3 flex flex-wrap gap-2">
           <Badge variant="outline">{moduleById(question.moduleId)?.chapterLabel}</Badge>
           <Badge variant="secondary">{question.kind === "tf" ? "True / false" : question.kind}</Badge>
-          <Badge variant="outline">{question.concept}</Badge>
+          {checked && <Badge variant="outline">{question.concept}</Badge>}
         </div>
         <p className="whitespace-pre-wrap text-lg leading-8">{question.prompt}</p>
         {question.code ? <CodeBlock code={question.code} lang="c" /> : null}
@@ -229,12 +256,15 @@ export function QuizRunner({
           </label>
         ) : isSelfGraded(question.kind) ? (
           <label className="mt-4 block text-sm">
-            Your answer (graded against the model after you reveal it)
+            Your answer · compare with the model after {exam ? "submission" : "revealing it"}. For work on paper, type “on paper”.
             <textarea
               className="mt-1 min-h-28 w-full rounded-lg border bg-transparent px-3 py-2 text-sm"
               value={raw}
-              disabled={checked}
-              onChange={(event) => setRaw(event.target.value)}
+              disabled={checked || showModel}
+              onChange={(event) => {
+                setRaw(event.target.value)
+                setSkipped((prev) => prev.map((value, i) => (i === index ? false : value)))
+              }}
             />
           </label>
         ) : (
@@ -276,7 +306,10 @@ export function QuizRunner({
           </p>
         ) : null}
 
-        {(checked || showModel) && question ? <ModelBlock question={question} /> : null}
+        {(checked || showModel) && isSelfGraded(question.kind) && <ModelBlock question={question} />}
+        {checked && (question.numeric || question.accepted) && (
+          <p className="mt-3 font-medium">Answer · {question.numeric ? [question.numeric.value, question.numeric.unit].join(" ") : question.accepted?.[0]}</p>
+        )}
         {checked && revealed ? (
           <div className="mt-4 rounded-xl bg-muted/70 p-4 text-sm leading-6">
             <p className="font-semibold">
@@ -285,12 +318,12 @@ export function QuizRunner({
                 : revealed === "partial"
                   ? "Half mark. +0.5. Penalty mode does not subtract for a partial."
                   : revealed === "wrong"
-                    ? scoring === "penalty" && !isSelfGraded(question.kind)
+                    ? scoring === "penalty"
                       ? "Wrong. −0.5."
                       : "No mark."
                     : "Skipped. No mark."}
             </p>
-            {!isSelfGraded(question.kind) ? <p className="mt-2">{question.explanation}</p> : null}
+            <p className="mt-2 whitespace-pre-wrap">{question.explanation}</p>
           </div>
         ) : null}
 
@@ -329,7 +362,7 @@ export function QuizRunner({
           ) : null}
           {!exam && showModel && !checked && isSelfGraded(question.kind) ? (
             <>
-              {(["correct", "partial", "wrong"] as const).map((mark) => (
+              {(["correct", "partial", "wrong", "skip"] as const).map((mark) => (
                 <Button
                   key={mark}
                   variant={mark === "correct" ? "default" : "outline"}
@@ -339,7 +372,7 @@ export function QuizRunner({
                     setPracticeOutcomes((prev) => prev.map((value, i) => (i === index ? mark : value)))
                   }}
                 >
-                  {mark === "correct" ? "Full mark" : mark === "partial" ? "Half mark" : "No mark"}
+                  {mark === "correct" ? "Full mark" : mark === "partial" ? "Half mark" : mark === "skip" ? "Skip" : scoring === "penalty" ? "Wrong (−0.5)" : "No mark"}
                 </Button>
               ))}
             </>
@@ -352,6 +385,8 @@ export function QuizRunner({
                   return
                 }
                 const following = index + 1
+                setPicked((prev) => prev.map((value, n) => (n === index ? choice : value)))
+                setTyped((prev) => prev.map((value, n) => (n === index ? raw : value)))
                 setIndex(following)
                 setChoice(null)
                 setRaw("")
@@ -379,6 +414,7 @@ export function QuizRunner({
               </Button>
               <Button
                 variant="secondary"
+                disabled={index === 0}
                 onClick={() => {
                   if (index > 0) {
                     const previous = index - 1
@@ -393,6 +429,7 @@ export function QuizRunner({
                 Back
               </Button>
               <Button
+                disabled={index + 1 === questions.length}
                 onClick={() => {
                   if (index + 1 >= questions.length) return
                   const following = index + 1

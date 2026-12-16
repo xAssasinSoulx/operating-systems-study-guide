@@ -9,6 +9,15 @@ const COLORS = ["#9f1239", "#0f766e", "#1d4ed8", "#c2410c", "#6d28d9", "#a16207"
 
 const PRESETS: { name: string; procs: Proc[] }[] = [
   {
+    name: "Slide 20 · sample",
+    procs: [
+      { id: "P1", arrival: 0, burst: 8, priority: 1 },
+      { id: "P2", arrival: 2, burst: 4, priority: 1 },
+      { id: "P3", arrival: 5, burst: 2, priority: 1 },
+      { id: "P4", arrival: 7, burst: 4, priority: 1 },
+    ],
+  },
+  {
     name: "Staggered bursts",
     procs: [
       { id: "P1", arrival: 0, burst: 8, priority: 3 },
@@ -39,7 +48,7 @@ const PRESETS: { name: string; procs: Proc[] }[] = [
 export function SchedulingLab() {
   const { markLab } = useProgress()
   const [algo, setAlgo] = useState<SchedAlgo>("rr")
-  const [quantum, setQuantum] = useState(4)
+  const [quantum, setQuantum] = useState(2)
   const [procs, setProcs] = useState<Proc[]>(PRESETS[0]!.procs)
   const result = useMemo(() => schedule(procs, algo, quantum), [procs, algo, quantum])
 
@@ -67,7 +76,7 @@ export function SchedulingLab() {
           </Button>
         ))}
         {PRESETS.map((preset) => (
-          <Button key={preset.name} size="sm" variant="secondary" onClick={() => setProcs(preset.procs.map((p) => ({ ...p })))}>
+          <Button key={preset.name} size="sm" variant="secondary" onClick={() => { setProcs(preset.procs.map((p) => ({ ...p }))); if (preset === PRESETS[0]) setQuantum(2) }}>
             {preset.name}
           </Button>
         ))}

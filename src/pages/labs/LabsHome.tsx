@@ -2,9 +2,9 @@ import { Link } from "react-router-dom"
 
 const labs = [
   { to: "/labs/scheduling", title: "CPU scheduling", text: "FCFS, SJF, SRTF, priority, and round robin, with a Gantt chart and the waiting-time arithmetic." },
-  { to: "/labs/pages", title: "Page replacement", text: "FIFO, Optimal, and LRU. Includes the one-click Belady anomaly." },
+  { to: "/labs/pages", title: "Page replacement", text: "FIFO, Optimal, LRU and clock. Includes the one-click Belady anomaly." },
   { to: "/labs/memory", title: "Memory and paging", text: "First, best, and worst fit, a logical-to-physical translator, and both EAT formulas." },
-  { to: "/labs/banker", title: "Banker's algorithm", text: "Need, the safety algorithm, and a resource-request check on the OSC example." },
+  { to: "/labs/banker", title: "Banker's algorithm · Outside final", text: "Need, the safety algorithm, and a resource-request check on the OSC example." },
   { to: "/labs/sync", title: "Synchronization and pthreads", text: "Mutex versus semaphore versus condition variable, the alarm wakeup, and a bounded buffer you can deadlock." },
 ]
 

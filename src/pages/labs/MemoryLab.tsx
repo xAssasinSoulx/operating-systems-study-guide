@@ -7,9 +7,12 @@ import { useProgress } from "../../lib/progress"
 
 const START: MemBlock[] = [
   { start: 0, size: 100, name: null },
-  { start: 100, size: 50, name: null },
-  { start: 150, size: 200, name: null },
-  { start: 350, size: 80, name: null },
+  { start: 100, size: 20, name: "A" },
+  { start: 120, size: 50, name: null },
+  { start: 170, size: 20, name: "B" },
+  { start: 190, size: 200, name: null },
+  { start: 390, size: 20, name: "C" },
+  { start: 410, size: 80, name: null },
 ]
 
 export function MemoryLab() {
@@ -138,20 +141,20 @@ export function MemoryLab() {
           <h2 className="font-heading text-2xl">TLB effective access</h2>
           <p className="mt-1 text-sm text-muted-foreground">Use this when the question gives a hit ratio and a TLB time. It is not the page-fault formula.</p>
           <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-            <label>Hit ratio <Input type="number" step="0.01" value={hit} onChange={(e) => setHit(Number(e.target.value))} /></label>
+            <label>Hit ratio <Input type="number" step="0.01" min={0} max={1} value={hit} onChange={(e) => setHit(Math.max(0, Math.min(1, Number(e.target.value))))} /></label>
             <label>TLB ns <Input type="number" value={tlb} onChange={(e) => setTlb(Number(e.target.value) || 0)} /></label>
             <label>Memory ns <Input type="number" value={mem} onChange={(e) => setMem(Number(e.target.value) || 0)} /></label>
             <label>Page-table levels <Input type="number" min={1} value={levels} onChange={(e) => setLevels(Math.max(1, Number(e.target.value) || 1))} /></label>
           </div>
           <p className="mt-3 font-mono text-sm leading-6">
-            EAT = {hit}×({tlb}+{mem}) + {1 - hit}×({tlb}+{levels + 1}×{mem}) = {eat.toFixed(2)} ns
+            EAT = {hit}×({tlb}+{mem}) + {Number((1 - hit).toPrecision(10))}×({tlb}+{levels + 1}×{mem}) = {eat.toFixed(2)} ns
           </p>
         </div>
         <div className="rounded-2xl border bg-card p-4">
           <h2 className="font-heading text-2xl">Page-fault effective access</h2>
           <p className="mt-1 text-sm text-muted-foreground">Use this when the question gives a fault rate p. Do not plug a TLB hit ratio in here.</p>
           <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-            <label>Fault rate p <Input type="number" step="0.0001" value={faultRate} onChange={(e) => setFaultRate(Number(e.target.value))} /></label>
+            <label>Fault rate p <Input type="number" step="0.0001" min={0} max={1} value={faultRate} onChange={(e) => setFaultRate(Math.max(0, Math.min(1, Number(e.target.value))))} /></label>
             <label>Memory ns <Input type="number" value={faultMem} onChange={(e) => setFaultMem(Number(e.target.value) || 0)} /></label>
             <label className="col-span-2">Fault service ns <Input type="number" value={faultNs} onChange={(e) => setFaultNs(Number(e.target.value) || 0)} /></label>
           </div>

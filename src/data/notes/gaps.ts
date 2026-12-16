@@ -44,7 +44,7 @@ export const gapCh1: Section[] = [
         type: "formula",
         name: "Amdahl’s law",
         expr: "speedup = 1 / (S + (1 − S) / N)",
-        note: "S is the fraction of the work that stays serial. N is the number of processors applied to the parallel fraction. This is the OSC chapter 1 limit on multiprocessor speedup, not a scheduling formula. If 40% is serial and 4 cores run the rest, speedup = 1 / (0.4 + 0.6/4) = 1 / 0.55 ≈ 1.82. Adding cores cannot beat 1/S.",
+        note: "S is the fraction of the work that stays serial. N is the number of processors applied to the parallel fraction. This is the ideal multiprocessor speedup bound in OSC §4.2. If 40% is serial and 4 cores run the rest, speedup = 1 / (0.4 + 0.6/4) = 1 / 0.55 ≈ 1.82. Adding cores cannot beat 1/S.",
       },
       {
         type: "trap",
@@ -135,7 +135,7 @@ export const gapCh9: Section[] = [
       {
         type: "def",
         term: "Two memory accesses",
-        text: "With the page table in memory, every instruction or data reference takes two memory accesses: one to read the page-table entry, one to read the byte. The TLB exists to remove the first access on a hit. PTBR points at the table. PTLR is its length.",
+        text: "With one resident page-table level and no TLB hit, each successful reference takes two memory accesses. These are one to read the page-table entry, one to read the byte. The TLB exists to remove the first access on a hit. PTBR points at the table. PTLR is its length.",
       },
       {
         type: "formula",
@@ -178,7 +178,7 @@ export const gapCh10: Section[] = [
       {
         type: "def",
         term: "Lazy swapper and pager",
-        text: "A lazy swapper never brings a page in until it will be needed. The routine that swaps pages, rather than whole processes, is called a pager. A reference is either illegal, and the process is killed, or the page is not in memory, and the pager brings it in.",
+        text: "A lazy swapper never brings a page in until it will be needed. The routine that swaps pages, rather than whole processes, is called a pager. On a not-present fault, the OS checks legality before bringing in the page. A legal resident access can proceed without paging.",
       },
       {
         type: "def",
@@ -200,7 +200,7 @@ export const gapCh10: Section[] = [
         type: "formula",
         name: "Demand-paging EAT, the slide’s numbers",
         expr: "EAT = (1 − p) × m + p × f = 100 + 24,999,900 × p nanoseconds",
-        note: "m = 100 ns and f = 25 ms = 25,000,000 ns, so the algebra is 100 + (25,000,000 − 100) p. At p = 1/1000 the exact EAT is 25,099.9 ns, about 250 times a normal access. The slide prints 24,999 ns because it drops the +100. For a slowdown of only 10% (EAT ≤ 110 ns) you need p ≤ 10/24,999,900, fewer than one fault in about 2,500,000 accesses.",
+        note: "m = 100 ns and f = 25 ms = 25,000,000 ns, so the algebra is 100 + (25,000,000 − 100) p. At p = 1/1000 the exact EAT is 25,099.9 ns, about 250 times a normal access. The slide prints 24,999 ns. Keep both weighted terms when calculating the exact value. For a slowdown of only 10% (EAT ≤ 110 ns) you need p ≤ 10/24,999,900, fewer than one fault in about 2,500,000 accesses.",
       },
       {
         type: "def",
@@ -244,7 +244,7 @@ export const gapCh10: Section[] = [
       {
         type: "def",
         term: "Prepaging, page size, TLB reach, program structure, I/O interlock",
-        text: "Prepaging brings the pages a restarted process will need, instead of faulting them one by one. Larger pages increase internal fragmentation, shrink the page table, cut I/O overhead, match locality less precisely, and usually reduce the fault count. TLB reach is TLB entries times page size. If the working set is larger than the reach, the process takes translation misses even though the pages are resident. Multiple page sizes raise reach without forcing every allocation onto a huge page. An int[128][128] stored one row per page faults 128 × 128 = 16,384 times if the inner loop walks columns, and 128 times if it walks rows. Frames used for I/O are locked so replacement cannot steal them while a device is copying.",
+        text: "Prepaging brings the pages a restarted process will need, instead of faulting them one by one. Larger pages increase internal fragmentation, shrink the page table, cut I/O overhead, match locality less precisely, and usually reduce the fault count. TLB reach is TLB entries times page size. If the working set is larger than the reach, the process takes translation misses even though the pages are resident. Multiple page sizes raise reach without forcing every allocation onto a huge page. With one initially empty data frame and one row per page, traversing a 128 × 128 array down each column incurs 16,384 faults. Traversing across each row incurs 128. Frames used for I/O are locked so replacement cannot steal them while a device is copying.",
       },
     ],
   },

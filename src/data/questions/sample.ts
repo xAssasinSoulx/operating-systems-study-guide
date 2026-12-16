@@ -1,5 +1,7 @@
 import type { ModuleId, Question, QuestionKind } from "../../types"
 
+import { STATE_SVG } from "./states"
+
 function q(
   id: string,
   moduleId: ModuleId,
@@ -12,35 +14,10 @@ function q(
   return { id, moduleId, kind, prompt, answer: 0, explanation, concept, ...extra }
 }
 
-const STATE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img">
-  <rect width="760" height="320" fill="#ffffff"/>
-  <ellipse cx="90" cy="70" rx="62" ry="28" fill="#dbeafe" stroke="#1d4ed8"/>
-  <text x="90" y="75" text-anchor="middle" font-size="16" font-family="sans-serif">new</text>
-  <ellipse cx="280" cy="150" rx="70" ry="32" fill="#dbeafe" stroke="#1d4ed8"/>
-  <text x="280" y="155" text-anchor="middle" font-size="16" font-family="sans-serif">ready</text>
-  <ellipse cx="520" cy="150" rx="74" ry="32" fill="#dbeafe" stroke="#1d4ed8"/>
-  <text x="520" y="155" text-anchor="middle" font-size="16" font-family="sans-serif">running</text>
-  <ellipse cx="680" cy="70" rx="70" ry="28" fill="#dbeafe" stroke="#1d4ed8"/>
-  <text x="680" y="75" text-anchor="middle" font-size="16" font-family="sans-serif">terminated</text>
-  <ellipse cx="400" cy="260" rx="70" ry="30" fill="#dbeafe" stroke="#1d4ed8"/>
-  <text x="400" y="265" text-anchor="middle" font-size="16" font-family="sans-serif">waiting</text>
-  <path d="M150 78 C190 90 210 120 230 140" fill="none" stroke="#111" marker-end="url(#m)"/>
-  <text x="175" y="100" font-size="13" font-family="sans-serif">admitted</text>
-  <path d="M350 140 H446" fill="none" stroke="#111" marker-end="url(#m)"/>
-  <text x="360" y="132" font-size="13" font-family="sans-serif">scheduler dispatch</text>
-  <path d="M490 125 C430 70 360 70 320 125" fill="none" stroke="#111" marker-end="url(#m)"/>
-  <text x="390" y="68" font-size="13" font-family="sans-serif">interrupt</text>
-  <path d="M590 130 C640 100 650 85 660 90" fill="none" stroke="#111" marker-end="url(#m)"/>
-  <text x="600" y="108" font-size="13" font-family="sans-serif">exit</text>
-  <path d="M500 178 C470 220 450 240 440 250" fill="none" stroke="#111" marker-end="url(#m)"/>
-  <text x="470" y="230" font-size="13" font-family="sans-serif">I/O or event wait</text>
-  <path d="M340 245 C300 220 290 190 285 180" fill="none" stroke="#111" marker-end="url(#m)"/>
-  <text x="230" y="230" font-size="13" font-family="sans-serif">I/O or event completion</text>
-  <defs><marker id="m" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#111"/></marker></defs>
-</svg>`
-
 const OFFICIAL_JOBS = `P1 arrives at 0 with burst 8. P2 arrives at 2 with burst 4. P3 arrives at 5 with burst 2. P4 arrives at 7 with burst 4. Context-switch time is 0.`
 
+const fill = "Start in = out = 0 in a 9-slot ring with one slot reserved. (a) Produce six. (b) Consume two. (c) Produce until full."
+const drain = fill + " (d) Consume until empty."
 const trace = `Shared-memory buffer, no semaphores. Empty means in == out. Full means (in + 1) % BUFFER_SIZE == out, so one slot is never filled. Start at in = 0, out = 0.
 (a) Six produces: in moves 1, 2, 3, 4, 5, 6. State: in = 6, out = 0, six items.
 (b) Two consumes: out moves 1, then 2. State: in = 6, out = 2, four items.
@@ -58,18 +35,18 @@ export const officialSample: Question[] = [
   q("off-tf-i", "ch4", "tf", "Official sample 1(i). The many-to-one multithreading model provides more concurrency than the one-to-one multithreading model.", "False, as circled on the answer key. Many-to-one maps every user thread onto one kernel thread, so the process cannot run on two cores at once and one blocking call blocks every thread. One-to-one, which Linux pthreads use, can run threads in parallel.", "Many-to-one versus one-to-one", { choices: ["True", "False"], answer: 1 }),
 
   q("off-buf-c-count", "ch3", "blank", `Official sample 2.1, BUFFER_SIZE = 9, no semaphores. (a) The producer runs the body of its loop 6 times. (b) The consumer then runs the body of its loop 2 times. (c) The producer then runs as many times as it can, and the consumer does not run. How many times does the producer execute the loop body in step (c)?\n\n${trace}`, "Four more produces fill the buffer. The trace above ends with in = 1 and out = 2, and (1 + 1) % 9 == 2, so the producer’s while test now spins.", "Bounded buffer in/out", { accepted: ["4", "four"] }),
-  q("off-buf-c-in", "ch3", "blank", "Official sample 2.1, same trace, BUFFER_SIZE = 9. After step (c), what is in?", "Six produces leave in = 6. Two consumes do not change in. Four more produces advance in from 6 to 7, 8, 0, and 1. The next produce would see a full buffer, so in stays 1.", "Bounded buffer in/out", { accepted: ["1", "one"] }),
-  q("off-buf-c-out", "ch3", "blank", "Official sample 2.1, same trace, BUFFER_SIZE = 9. After step (c), what is out?", "The consumer runs only in step (b), twice, so out moves from 0 to 1 and then to 2. Step (c) is producer-only, so out stays 2.", "Bounded buffer in/out", { accepted: ["2", "two"] }),
-  q("off-buf-d-count", "ch3", "blank", "Official sample 2.2 continues 2.1. After (c), the consumer runs as many times as it can and the producer does not run. How many times does the consumer execute its loop body in step (d)?", "After (c) the buffer holds 8 items, the maximum. The consumer can take all of them. out walks 2, 3, 4, 5, 6, 7, 8, 0, 1 and then equals in, so it stops. That is 8 executions. Only BUFFER_SIZE − 1 items ever fit, because one slot separates empty (in == out) from full.", "Bounded buffer in/out", { accepted: ["8", "eight"] }),
-  q("off-buf-d-in", "ch3", "blank", "Official sample 2.2, BUFFER_SIZE = 9. After step (d), what is in?", "Step (d) is consumer-only. in was 1 after step (c) and does not change.", "Bounded buffer in/out", { accepted: ["1", "one"] }),
-  q("off-buf-d-out", "ch3", "blank", "Official sample 2.2, BUFFER_SIZE = 9. After step (d), what is out?", "The consumer advances out eight times from 2 and stops when out meets in. 2→3→4→5→6→7→8→0→1. out = 1 and in = 1, so the buffer is empty.", "Bounded buffer in/out", { accepted: ["1", "one"] }),
+  q("off-buf-c-in", "ch3", "blank", `Official sample 2.1. ${fill} After (c), what is in?`, "Six produces leave in = 6. Two consumes do not change in. Four more produces advance in from 6 to 7, 8, 0, and 1. The next produce would see a full buffer, so in stays 1.", "Bounded buffer in/out", { accepted: ["1", "one"] }),
+  q("off-buf-c-out", "ch3", "blank", `Official sample 2.1. ${fill} After (c), what is out?`, "The consumer runs only in step (b), twice, so out moves from 0 to 1 and then to 2. Step (c) is producer-only, so out stays 2.", "Bounded buffer in/out", { accepted: ["2", "two"] }),
+  q("off-buf-d-count", "ch3", "blank", `Official sample 2.2. ${drain} How many consumes occur in (d)?`, "After (c) the buffer holds 8 items, the maximum. The consumer can take all of them. out walks 2, 3, 4, 5, 6, 7, 8, 0, 1 and then equals in, so it stops. That is 8 executions. Only BUFFER_SIZE − 1 items ever fit, because one slot separates empty (in == out) from full.", "Bounded buffer in/out", { accepted: ["8", "eight"] }),
+  q("off-buf-d-in", "ch3", "blank", `Official sample 2.2. ${drain} After (d), what is in?`, "Step (d) is consumer-only. in was 1 after step (c) and does not change.", "Bounded buffer in/out", { accepted: ["1", "one"] }),
+  q("off-buf-d-out", "ch3", "blank", `Official sample 2.2. ${drain} After (d), what is out?`, "The consumer advances out eight times from 2 and stops when out meets in. 2→3→4→5→6→7→8→0→1. out = 1 and in = 1, so the buffer is empty.", "Bounded buffer in/out", { accepted: ["1", "one"] }),
 
   q("off-rr-w", "ch5", "calc", `Official sample 3(1)(a). ${OFFICIAL_JOBS} Round robin, quantum 2. New arrivals at time t join the queue before a process that just used up its quantum. What is the average waiting time?`, "Gantt: P1 0–2, P2 2–4, P1 4–6, P2 6–8, P3 8–10, P1 10–12, P4 12–14, P1 14–16, P4 16–18. Completions: P1 16, P2 8, P3 10, P4 18. Waiting = completion − arrival − burst = 8, 2, 3, 7. Average (8+2+3+7)/4 = 5. The key’s list is in process order P1 through P4.", "Round robin", { numeric: { value: 5, tolerance: 0.01, unit: "time units" } }),
-  q("off-rr-t", "ch5", "calc", `Official sample 3(1)(b). Same processes, round robin quantum 2, same queue convention. What is the average turnaround time?`, "Turnaround = completion − arrival = 16, 6, 5, 11. Average (16+6+5+11)/4 = 9.5. Waiting is each of those minus the burst, which is how 16−8, 6−4, 5−2, and 11−4 become 8, 2, 3, and 7.", "Round robin", { numeric: { value: 9.5, tolerance: 0.01, unit: "time units" } }),
-  q("off-sjf-w", "ch5", "calc", `Official sample 3(2)(a). ${OFFICIAL_JOBS} Non-preemptive SJF. When the CPU is free, pick the shortest arrived burst; break ties by earlier arrival. What is the average waiting time?`, "P1 runs 0–8 because it is alone at time 0 and SJF does not preempt. At time 8 the bursts left are P3 = 2, P2 = 4, P4 = 4, so P3 runs 8–10, then P2 (earlier arrival) 10–14, then P4 14–18. Waiting: P1 0, P2 14−2−4 = 8, P3 10−5−2 = 3, P4 18−7−4 = 7. Average (0+8+3+7)/4 = 4.5.", "Non-preemptive SJF", { numeric: { value: 4.5, tolerance: 0.01, unit: "time units" } }),
-  q("off-sjf-t", "ch5", "calc", `Official sample 3(2)(b). Same non-preemptive SJF schedule. What is the average turnaround time?`, "Completions are 8, 14, 10, and 18. Turnaround = completion − arrival = 8, 12, 5, 11. Average (8+12+5+11)/4 = 9.", "Non-preemptive SJF", { numeric: { value: 9, tolerance: 0.01, unit: "time units" } }),
+  q("off-rr-t", "ch5", "calc", `Official sample 3(1)(b). ${OFFICIAL_JOBS} RR quantum 2, arrivals before requeue. What is the average turnaround time?`, "Turnaround = completion − arrival = 16, 6, 5, 11. Average (16+6+5+11)/4 = 9.5. Waiting is each of those minus the burst, which is how 16−8, 6−4, 5−2, and 11−4 become 8, 2, 3, and 7.", "Round robin", { numeric: { value: 9.5, tolerance: 0.01, unit: "time units" } }),
+  q("off-sjf-w", "ch5", "calc", `Official sample 3(2)(a). ${OFFICIAL_JOBS} Non-preemptive SJF. When the CPU is free, pick the shortest arrived burst; break ties by lower process index. What is the average waiting time?`, "P1 runs 0–8 because it is alone at time 0 and SJF does not preempt. At time 8 the bursts left are P3 = 2, P2 = 4, P4 = 4, so P3 runs 8–10, then P2 (lower index) 10–14, then P4 14–18. Waiting: P1 0, P2 14−2−4 = 8, P3 10−5−2 = 3, P4 18−7−4 = 7. Average (0+8+3+7)/4 = 4.5.", "Non-preemptive SJF", { numeric: { value: 4.5, tolerance: 0.01, unit: "time units" } }),
+  q("off-sjf-t", "ch5", "calc", `Official sample 3(2)(b). ${OFFICIAL_JOBS} Non-preemptive SJF, ties by lower index. What is the average turnaround time?`, "Completions are 8, 14, 10, and 18. Turnaround = completion − arrival = 8, 12, 5, 11. Average (8+12+5+11)/4 = 9.", "Non-preemptive SJF", { numeric: { value: 9, tolerance: 0.01, unit: "time units" } }),
   q("off-srtf-w", "ch5", "calc", `Official sample 3(3)(a). ${OFFICIAL_JOBS} Preemptive SJF (shortest remaining time). What is the average waiting time?`, "Gantt: P1 0–2, P2 2–6, P3 6–8, P4 8–12, P1 12–18. Waiting = completion − arrival − burst. P1 finishes at 18, so 18−0−8 = 10. P2 finishes at 6, so 6−2−4 = 0. P3 finishes at 8, so 8−5−2 = 1. P4 finishes at 12, so 12−7−4 = 1. Average (10+0+1+1)/4 = 3. The printed key writes the waiting list as (0+10+1+1). That swaps P1 and P2. The turnaround list (18+4+3+5) matches P1 waiting 10 and P2 waiting 0, and the average 3 is right either way.", "Preemptive SJF", { numeric: { value: 3, tolerance: 0.01, unit: "time units" } }),
-  q("off-srtf-t", "ch5", "calc", `Official sample 3(3)(b). Same preemptive SJF schedule. What is the average turnaround time?`, "Turnaround is 18, 4, 3, and 5 for P1 through P4. Average (18+4+3+5)/4 = 7.5. Those turnarounds are completion minus arrival: 18−0, 6−2, 8−5, 12−7. Subtracting the bursts gives waiting times 10, 0, 1, and 1, not the swapped list printed in the key.", "Preemptive SJF", { numeric: { value: 7.5, tolerance: 0.01, unit: "time units" } }),
+  q("off-srtf-t", "ch5", "calc", `Official sample 3(3)(b). ${OFFICIAL_JOBS} Preemptive SJF, ties by lower index. What is the average turnaround time?`, "Turnaround is 18, 4, 3, and 5 for P1 through P4. Average (18+4+3+5)/4 = 7.5. Those turnarounds are completion minus arrival: 18−0, 6−2, 8−5, 12−7. Subtracting the bursts gives waiting times 10, 0, 1, and 1, not the swapped list printed in the key.", "Preemptive SJF", { numeric: { value: 7.5, tolerance: 0.01, unit: "time units" } }),
 
   q(
     "off-diagram",
@@ -136,11 +113,11 @@ export const sampleStyle: Question[] = [
   q("sty-tf-waiting", "ch3", "tf", "In the style of the sample. When an I/O operation completes, the process moves from waiting directly to running.", "False. The official state diagram sends “I/O or event completion” from waiting to ready. Scheduler dispatch is the only edge into running.", "Process state", { choices: ["True", "False"], answer: 1 }),
 
   q("sty-b5-n", "ch3", "blank", "Style variation. BUFFER_SIZE = 5, no semaphores, in = out = 0. The producer runs 3 times, the consumer runs 1 time, then the producer runs as many times as it can. How many times does the producer run in that last stretch?", "After 3 produces, in = 3 and out = 0. One consume leaves out = 1. Full when (in + 1) % 5 == 1, so in = 0. From 3 the producer can advance to 4 and then to 0, two times, and then stops. in = 0, out = 1. At most 4 items fit.", "Bounded buffer in/out", { accepted: ["2", "two"] }),
-  q("sty-b5-in", "ch3", "blank", "Same BUFFER_SIZE = 5 trace (3 produces, 1 consume, then the producer until full). What is in at the end?", "in goes 1, 2, 3, then after the consumer the producer advances 3→4→0 and stops because (0 + 1) % 5 == 1 == out.", "Bounded buffer in/out", { accepted: ["0", "zero"] }),
-  q("sty-b5-out", "ch3", "blank", "Same BUFFER_SIZE = 5 trace. What is out at the end?", "The consumer runs once, so out moves from 0 to 1 and then stays there while the producer fills the buffer.", "Bounded buffer in/out", { accepted: ["1", "one"] }),
+  q("sty-b5-in", "ch3", "blank", "One-empty-slot ring, BUFFER_SIZE = 5, in = out = 0. Produce 3, consume 1, then produce until full. What is in at the end?", "in goes 1, 2, 3, then after the consumer the producer advances 3→4→0 and stops because (0 + 1) % 5 == 1 == out.", "Bounded buffer in/out", { accepted: ["0", "zero"] }),
+  q("sty-b5-out", "ch3", "blank", "One-empty-slot ring, BUFFER_SIZE = 5, in = out = 0. Produce 3, consume 1, then produce until full. What is out at the end?", "The consumer runs once, so out moves from 0 to 1 and then stays there while the producer fills the buffer.", "Bounded buffer in/out", { accepted: ["1", "one"] }),
   q("sty-b6-n", "ch3", "blank", "Style variation. BUFFER_SIZE = 6, in = out = 0. The producer runs 4 times, the consumer runs 3 times, then the producer runs until it cannot. How many times is that last stretch?", "After 4 produces, in = 4, out = 0. Three consumes leave out = 3, in = 4. Full when (in + 1) % 6 == 3, so in = 2. From 4 the producer advances to 5, 0, 1, and 2: four times. At most 5 items fit.", "Bounded buffer in/out", { accepted: ["4", "four"] }),
-  q("sty-b6-in", "ch3", "blank", "Same BUFFER_SIZE = 6 trace (4 produces, 3 consumes, producer until full). What is in?", "in ends at 2, which is the index that makes the next slot equal out. out is 3, and (2 + 1) % 6 = 3.", "Bounded buffer in/out", { accepted: ["2", "two"] }),
-  q("sty-b6-out", "ch3", "blank", "Same BUFFER_SIZE = 6 trace. What is out?", "out advances once per consume and the last stretch is producer-only, so out stays at 3.", "Bounded buffer in/out", { accepted: ["3", "three"] }),
+  q("sty-b6-in", "ch3", "blank", "One-empty-slot ring, BUFFER_SIZE = 6, in = out = 0. Produce 4, consume 3, then produce until full. What is in?", "in ends at 2, which is the index that makes the next slot equal out. out is 3, and (2 + 1) % 6 = 3.", "Bounded buffer in/out", { accepted: ["2", "two"] }),
+  q("sty-b6-out", "ch3", "blank", "One-empty-slot ring, BUFFER_SIZE = 6, in = out = 0. Produce 4, consume 3, then produce until full. What is out?", "out advances once per consume and the last stretch is producer-only, so out stays at 3.", "Bounded buffer in/out", { accepted: ["3", "three"] }),
 
   q("sty-rr-w", "ch5", "calc", `${STYLE_JOBS} Round robin, quantum 3. Average waiting time?`, "Gantt: P1 0–3, P2 3–6, P3 6–8, P1 8–11, P4 11–14, P2 14–15. Waiting = completion − arrival − burst: P1 11−0−6 = 5, P2 15−1−4 = 10, P3 8−3−2 = 3, P4 14−5−3 = 6. Average (5+10+3+6)/4 = 6.", "Round robin", { numeric: { value: 6, tolerance: 0.01, unit: "time units" } }),
   q("sty-sjf-w", "ch5", "calc", `${STYLE_JOBS} Non-preemptive SJF, ties by earlier arrival. Average waiting time?`, "P1 runs 0–6. At time 6 the shortest arrived burst is P3 = 2, then P4 = 3, then P2 = 4. Gantt: P1 0–6, P3 6–8, P4 8–11, P2 11–15. Waiting: P1 0, P2 15−1−4 = 10, P3 8−3−2 = 3, P4 11−5−3 = 3. Average (0+10+3+3)/4 = 4.", "Non-preemptive SJF", { numeric: { value: 4, tolerance: 0.01, unit: "time units" } }),

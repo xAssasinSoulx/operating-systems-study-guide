@@ -3,7 +3,7 @@ import { Link } from "react-router-dom"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { EXAM_MODULE_IDS, modules } from "../data/modules"
-import { questions } from "../data/questions"
+import { examQuestions } from "../lib/paper"
 import { useProgress } from "../lib/progress"
 
 const EXAM = new Date("2026-12-17T09:00:00-05:00")
@@ -31,6 +31,7 @@ export function Dashboard() {
   const countdown = useCountdown()
   const { state, level, overall, byModule, setScoring, reset } = useProgress()
   const covered = modules.filter((mod) => EXAM_MODULE_IDS.includes(mod.id))
+  const missed = examQuestions.filter((q) => state.missed.includes(q.id)).length
   const weakest = [...covered].sort((a, b) => byModule[a.id] - byModule[b.id] || covered.indexOf(a) - covered.indexOf(b)).slice(0, 3)
 
   return (
@@ -40,23 +41,23 @@ export function Dashboard() {
           <p className="text-sm font-semibold tracking-wide text-primary uppercase">York University · LE/EECS 3221 B</p>
           <h1 className="mt-2 font-heading text-4xl leading-tight sm:text-5xl">Operating Systems Study Guide</h1>
           <p className="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">
-            Final exam for Operating System Fundamentals, Fall 2026, Prof. Jia Xu. Thursday 17 December 2026. The exam is worth 60% of the course. The timer below assumes 9:00 AM Eastern. Use the registrar’s clock if the slot differs.
+            Operating System Fundamentals · Fall 2026 · Prof. Jia Xu
           </p>
           <p className="mt-3 max-w-2xl rounded-xl border bg-card px-4 py-3 text-sm leading-6">
-            Official coverage: OSC 10th edition chapters 1–7 and 9–10, the slides OS-ch1 through OS-ch7, OS-ch9, and OS-ch10, and lectures through Monday 7 December 2026. Chapter 8 (deadlocks) and file systems are not on this final. Formats include true/false, fill in the blank, short and longer answers, calculations, diagrams, and pseudo C.
+            The final covers OSC 10th edition chapters 1–7 and 9–10, all nine slide decks and lectures through December 7 inclusive. Start with the checklist, try the sample, then take a timed mock and revisit your misses.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button asChild>
-              <Link to="/sample">Official sample questions</Link>
+              <Link to="/review">Final review checklist</Link>
             </Button>
             <Button variant="outline" asChild>
-              <Link to="/exam">Start a boss fight</Link>
+              <Link to="/exam">Timed mock</Link>
             </Button>
             <Button variant="outline" asChild>
-              <Link to="/study/ch1">Open Chapter 1</Link>
+              <Link to="/sample">Official sample</Link>
             </Button>
             <Button variant="outline" asChild>
-              <Link to="/quiz/missed">Missed deck ({state.missed.length})</Link>
+              <Link to="/quiz/final-missed">Missed deck ({missed})</Link>
             </Button>
           </div>
         </div>
@@ -65,7 +66,7 @@ export function Dashboard() {
           <p className="mt-2 font-heading text-4xl tabular-nums">
             {countdown.days}d {countdown.hours}h {countdown.minutes}m {countdown.seconds}s
           </p>
-          <p className="mt-2 text-sm text-muted-foreground">17 December 2026, 9:00 AM ET</p>
+          <p className="mt-2 text-sm text-muted-foreground">17 December 2026 · Assumes 9 AM ET. Confirm your time with the registrar.</p>
           <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-muted px-3 py-2 text-sm">
             <span>Negative marking (−0.5)</span>
             <button
@@ -79,7 +80,7 @@ export function Dashboard() {
             </button>
           </div>
           <p className="mt-2 text-xs leading-5 text-muted-foreground">
-            The syllabus warns that exams may deduct marks for wrong answers. Penalty mode is +1 correct, −0.5 wrong, 0 if you skip.
+            Optional practice scoring. The coverage notice gives no penalty rate. Penalty mode is +1 correct, −0.5 wrong, 0 if you skip.
           </p>
         </div>
       </section>
@@ -88,7 +89,7 @@ export function Dashboard() {
         <Stat label="Exam coverage" value={percent(overall)} detail="Chapters 1–7, 9, and 10 only" />
         <Stat label="Level" value={`${level.level} · ${level.title}`} detail={`${state.xp} XP · ${level.into}/${level.span} to next`} />
         <Stat label="Study streak" value={state.streak ? `${state.streak} day${state.streak === 1 ? "" : "s"}` : "Start today"} detail={state.lastStudyDate ? `Last session ${state.lastStudyDate}` : "Any answer, card, or lab counts"} />
-        <Stat label="Question bank" value={String(questions.length)} detail={`${state.missed.length} waiting in the missed deck`} />
+        <Stat label="Final questions" value={String(examQuestions.length)} detail={`${missed} waiting in the missed deck`} />
       </section>
 
       <section>
@@ -110,9 +111,9 @@ export function Dashboard() {
       </section>
 
       <section>
-        <h2 className="mb-3 font-heading text-2xl">Eleven modules</h2>
+        <h2 className="mb-3 font-heading text-2xl">Final exam chapters</h2>
         <div className="grid gap-3 md:grid-cols-2">
-          {modules.map((mod) => (
+          {covered.map((mod) => (
             <article key={mod.id} className="rounded-2xl border bg-card p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -147,14 +148,15 @@ export function Dashboard() {
 
       <section className="rounded-2xl border bg-card p-4">
         <h2 className="font-heading text-2xl">Mini-labs</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Five simulators for the calculations the final likes to ask.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Practice scheduling, replacement, address translation and synchronization.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button variant="outline" asChild><Link to="/labs/scheduling">CPU scheduling</Link></Button>
           <Button variant="outline" asChild><Link to="/labs/pages">Page replacement</Link></Button>
           <Button variant="outline" asChild><Link to="/labs/memory">Memory and paging</Link></Button>
-          <Button variant="outline" asChild><Link to="/labs/banker">Banker</Link></Button>
+
           <Button variant="outline" asChild><Link to="/labs/sync">Synchronization</Link></Button>
         </div>
+        <p className="mt-4 text-sm text-muted-foreground">Outside the final · <Link to="/study/ch8" className="underline">Chapter 8</Link> · <Link to="/labs/banker" className="underline">Banker</Link> · <Link to="/study/fs" className="underline">File systems</Link></p>
         <Button variant="ghost" className="mt-4" onClick={() => { if (confirm("Erase mastery, XP, and the missed deck on this browser?")) reset() }}>
           Reset local progress
         </Button>

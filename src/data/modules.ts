@@ -30,7 +30,7 @@ export const modules: ModuleInfo[] = [
     title: "Processes",
     subtitle: "Process state, PCB, fork/exec, and IPC",
     summary:
-      "Process lifecycle, scheduling queues, context switches, fork/exec/wait, and shared memory versus message passing.",
+      "Process lifecycle, scheduling queues, context switches, fork/exec/wait, and shared memory, message passing, sockets and RPC.",
     color: "#1d4ed8",
     onExam: true,
   },
@@ -52,7 +52,7 @@ export const modules: ModuleInfo[] = [
     title: "CPU Scheduling",
     subtitle: "FCFS, SJF, SRTF, priority, round robin",
     summary:
-      "Scheduling criteria, dispatch, the classic algorithms, exponential averaging, and multilevel feedback queues.",
+      "Scheduling criteria, dispatch, the classic algorithms, exponential averaging, multilevel feedback queues, RM, EDF and Little’s law.",
     color: "#c2410c",
     onExam: true,
   },
@@ -63,7 +63,7 @@ export const modules: ModuleInfo[] = [
     title: "Synchronization Tools",
     subtitle: "Critical sections, semaphores, monitors",
     summary:
-      "Mutual exclusion, progress, bounded waiting, Peterson, test-and-set, semaphores, monitors, and liveness failures.",
+      "Mutual exclusion, progress, bounded waiting, Peterson, memory barriers, CAS, semaphores, monitors, and liveness failures.",
     color: "#be123c",
     onExam: true,
   },

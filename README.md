@@ -1,41 +1,41 @@
-# Operating Systems Study Guide
+# EECS 3221 B · Operating Systems Study Guide
 
-Interactive study guide for York University **LE/EECS 3221 B (Operating System Fundamentals, Fall 2026, Prof. Jia Xu)**. The final exam is **17 December 2026** and is worth **60%** of the course. Official coverage is OSC 10th edition chapters 1–7 and 9–10, plus lectures through Monday 7 December 2026. Chapter 8 and file systems are not on the final.
+[Open the final review checklist](https://xassasinsoulx.github.io/operating-systems-study-guide/#/review) · [Official sample](https://xassasinsoulx.github.io/operating-systems-study-guide/#/sample) · [Timed practice](https://xassasinsoulx.github.io/operating-systems-study-guide/#/exam)
 
-The guide covers the eleven modules from the course outline, grounded in Silberschatz, Galvin, and Gagne, *Operating System Concepts*, 10th edition:
+York University, Fall 2026, Prof. Jia Xu. The Section B notice covers chapters 1–7 and 9–10 of Silberschatz, Galvin and Gagne, *Operating System Concepts*, 10th edition, every slide in the corresponding decks, and lectures through Monday, December 7, 2026 inclusive.
 
-1. Chapter 1 — Introduction
-2. Chapter 2 — Operating-System Structures
-3. Chapter 3 — Processes
-4. Chapter 4 — Threads, concurrency, and the POSIX `alarm_thread` / `alarm_mutex` / `alarm_cond` patterns
-5. Chapter 5 — CPU Scheduling
-6. Chapter 6 — Synchronization Tools
-7. Chapter 7 — Synchronization Examples
-8. Chapter 8 — Deadlocks (**Textbook Bonus**: OSC, not a separate eClass slide deck)
-9. Chapter 9 — Main Memory (course module 8)
-10. Chapter 10 — Virtual Memory (course module 9)
-11. Chapters 13 and 14 — File-System Interface and Implementation (**Textbook Preview** for Week 12)
+## How to study
 
-Notes are an original synthesis for studying. They are not a reproduction of the textbook or the lecture slides.
+1. Try the 39 tasks on **Final review** without looking at the notes. Each link opens the relevant section. The checklist uses the same progress as the notes.
+2. Attempt the sample and the 38 new problems. Use **Quiz** to isolate calculations, diagrams, pseudo C or any other named format.
+3. Work through the labs on paper first. Start with the slide 20 schedule and the Chapter 10 reference string. Change the frame count and compare the clock bits, FIFO, LRU and OPT.
+4. Take the seven-format mock. For handwritten answers enter “on paper” so the rubric appears for self-grading. Finish marking before leaving the report. Only aggregate scores and progress persist.
+5. Retry missed or partially correct answers. Print the formula sheet or checklist from the browser. On flashcards, Space flips, Left requeues and Right marks a card learned.
 
-## What you can do
+The notice lists possible formats and allows others. The timed papers, distribution of questions, partial credit and optional penalty are practice settings. Verify the exam slot with the registrar. The dashboard retains the original December 17 countdown with an assumed 9 AM Eastern start.
 
-- Dashboard with the exam countdown, mastery, XP, level, and study streak
-- Study notes with section mastery checkboxes
-- Quiz arena (true/false, multiple choice, calculations, spot-the-bug) with explanations
-- **Negative marking**: standard (+1 / 0) or penalty (+1 correct, −0.5 wrong, 0 skip)
-- Timed boss-fight exam drawn across every module
-- Missed-question deck that keeps wrong answers until you get them right
-- Flashcards (Space to flip, arrows or buttons for again / got it)
-- Search (`/` or Ctrl/Cmd+K) across chapters, definitions, formulas, and traps
-- Five labs: CPU scheduling, page replacement (with Belady’s anomaly), memory and paging, the banker’s algorithm, and synchronization
-- Dark and light mode
-- Progress stored in `localStorage` on this browser
+## Coverage
+
+| Chapter | Deck pages | Practice focus |
+| --- | --- | --- |
+| 1 | OS-ch1, 1–56 | Trap and interrupt diagram, DMA, storage, machine organization and computing environments |
+| 2 | OS-ch2, 1–22 | System-call path, file copy, OS structure, linking, boot and debugging |
+| 3 | OS-ch3, 1–44 | State changes, fork/exec/wait, circular buffer, mailboxes, sockets and RPC |
+| 4 | OS-ch4, 1–25 | Mapping models, parallelism, Pthreads, shared state and alarm exercises |
+| 5 | OS-ch5, 1–52 | Gantt charts, priority and feedback queues, latency, RM, EDF and evaluation |
+| 6 | ch6, 1–54 | Peterson, barriers, CAS, semaphores, monitor implementation and liveness |
+| 7 | OS-ch7, 1–24 | Classical problems, Linux, POSIX, Java and alternative approaches |
+| 9 | OS-ch9, 1–55 | Binding, allocation, paging, TLB timing, table structures and swapping |
+| 10 | OS-ch10, 1–60 | Demand paging, replacement, frame demand, thrashing and kernel allocation |
+
+The page map uses the supplied editions. The Chapter 6 file is named `ch6.pdf` locally. Check the course site for later revisions and supplement the guide with any lecture-only examples. The original study notes and exercises do not require the PDFs at runtime.
+
+Chapter 8 and file-system chapters 13–14 remain optional. Liveness, semaphore deadlocks and dining philosophers in chapters 6–7 are still in scope. The final bank contains 334 questions and 234 flashcards. Progress is saved in localStorage on the current browser and origin.
 
 ## Run it locally
 
 ```bash
-npm install
+npm ci
 npm test
 npm run dev
 ```

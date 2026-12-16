@@ -75,7 +75,7 @@ export const ch1: Section[] = [
       {
         type: "def",
         term: "Dual-mode operation",
-        text: "The CPU has a mode bit. User mode cannot execute privileged instructions. Kernel mode can. A trap or interrupt flips the bit to kernel; the return-from-interrupt instruction flips it back.",
+        text: "The CPU has a mode bit. User mode cannot execute privileged instructions. Kernel mode can. A trap or interrupt enters the handler in kernel mode. Return restores the previous mode, which could itself have been kernel mode.",
       },
       {
         type: "def",
@@ -743,7 +743,7 @@ for (intptr_t i = 0; i < n; i++) {
       {
         type: "def",
         term: "pthread_mutex",
-        text: "A lock with ownership. Only the thread that locked it may unlock it. A default (normal) mutex deadlocks if the owner locks it again. Always unlock on every path, including errors. Do not hold it across sleep, I/O, or a wait that needs another thread to lock the same mutex.",
+        text: "A lock with ownership. Only the thread that locked it may unlock it. An explicitly normal, non-robust mutex deadlocks if the owner locks it again. Always unlock on every path, including errors. Do not hold it across sleep, I/O, or a wait that needs another thread to lock the same mutex.",
       },
       {
         type: "code",
@@ -855,7 +855,7 @@ pthread_mutex_unlock(&mutex);`,
         type: "list",
         items: [
           "The mutex protects the list. The condition variable is only the wakeup.",
-          "Signal while holding the mutex, or you race with the waiter deciding to sleep. POSIX allows either order; holding the mutex while signaling is the one that does not require extra reasoning.",
+          "Update the predicate under the mutex. Signaling while holding that mutex is a simple convention. POSIX can also allow signaling after unlocking.",
           "A signal issued when the alarm thread is not waiting is lost. The list itself is the memory. On the next loop the thread must look at the list, not at the fact that a signal happened.",
           "Display and free outside the lock if the work is slow, but only after you have unlinked the node so nobody else can see it.",
         ],

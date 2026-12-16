@@ -1,4 +1,5 @@
 import type { ModuleId, Question } from "../../types"
+import { finalQuestions } from "./final"
 import { formatQuestions } from "./formats"
 import { officialSample, sampleStyle } from "./sample"
 import { generatedQuestions } from "./generated"
@@ -12,6 +13,7 @@ export const questions: Question[] = [
   ...partC,
   ...generatedQuestions,
   ...formatQuestions,
+  ...finalQuestions,
   ...officialSample,
   ...sampleStyle,
 ]

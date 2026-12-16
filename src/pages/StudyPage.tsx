@@ -17,7 +17,7 @@ export function StudyIndex() {
       <div className="mt-6 grid gap-3 md:grid-cols-2">
         {modules.map((mod) => (
           <Link key={mod.id} to={`/study/${mod.id}`} className="rounded-2xl border bg-card p-4 hover:border-primary">
-            <p className="text-xs text-muted-foreground">{mod.chapterLabel} · {mod.courseModule}</p>
+            <p className="text-xs text-muted-foreground">{mod.chapterLabel} · {mod.onExam ? mod.courseModule : "Outside final"}</p>
             <p className="mt-1 font-heading text-2xl">{mod.title}</p>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">{mod.subtitle}</p>
           </Link>
@@ -50,8 +50,9 @@ export function StudyPage() {
   const done = sections.filter((section) => state.mastered[`${mod.id}:${section.id}`]).length
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[16rem_1fr]">
-      <aside className="lg:sticky lg:top-20 lg:self-start">
+    <div className="grid gap-8 grid-cols-1 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <aside className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-auto lg:self-start">
+        <Link to="/review" className="mb-2 block text-sm text-primary hover:underline">Final review checklist</Link>
         <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{mod.courseModule}</p>
         <h1 className="font-heading text-2xl">{mod.title}</h1>
         {mod.badge ? <Badge className="mt-2" variant={mod.badgeTone === "bonus" ? "destructive" : "secondary"}>{mod.badge}</Badge> : null}

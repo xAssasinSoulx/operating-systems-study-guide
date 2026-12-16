@@ -18,7 +18,9 @@ export function blankMatches(raw: string, accepted: string[]) {
 }
 
 export function parseNumber(raw: string) {
-  const value = Number(raw.trim().replace(/,/g, ""))
+  const input = raw.trim()
+  if (!/^[+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(input)) return null
+  const value = Number(input.replace(/,/g, ""))
   return Number.isFinite(value) ? value : null
 }
 
@@ -30,7 +32,7 @@ export function judge(question: Question, choice: number | null, raw: string, sk
   }
   if (question.numeric) {
     const value = parseNumber(raw)
-    if (value === null) return "skip"
+    if (value === null) return raw.trim() ? "wrong" : "skip"
     const tolerance = question.numeric.tolerance ?? 0.011
     return Math.abs(value - question.numeric.value) <= tolerance + 1e-9 ? "correct" : "wrong"
   }

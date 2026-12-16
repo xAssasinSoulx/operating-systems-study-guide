@@ -167,3 +167,24 @@
   color: var(--muted-foreground);
   font-weight: 650;
 }
+
+#content {
+  overflow-wrap: anywhere;
+}
+#content pre {
+  overflow-wrap: normal;
+}
+@media print {
+  body, #content, #content * {
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+  }
+  #root > div > header, #root > div > footer, #content aside nav {
+    display: none;
+  }
+  #content { padding: 0; }
+  #content a, #content figure, #content pre { break-inside: avoid; }
+  #content pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  #content h2, #content h3 { break-after: avoid; }
+}

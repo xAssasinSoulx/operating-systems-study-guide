@@ -1,6 +1,6 @@
 import { BookOpen, Flame, Menu, Moon, Search, Sun } from "lucide-react"
 import { useEffect, useState, type ReactNode } from "react"
-import { NavLink } from "react-router-dom"
+import { NavLink, useLocation } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { useProgress } from "../lib/progress"
@@ -8,9 +8,10 @@ import { SearchDialog } from "./SearchDialog"
 
 const links = [
   { to: "/", label: "Dashboard", end: true },
+  { to: "/review", label: "Final review", end: false },
   { to: "/study", label: "Study", end: false },
   { to: "/quiz", label: "Quiz", end: false },
-  { to: "/exam", label: "Boss fight", end: false },
+  { to: "/exam", label: "Exam", end: false },
   { to: "/cards", label: "Cards", end: false },
   { to: "/labs", label: "Labs", end: false },
   { to: "/formulas", label: "Formulas", end: false },
@@ -18,6 +19,10 @@ const links = [
 
 export function Shell({ children }: { children: ReactNode }) {
   const { state, level, setTheme } = useProgress()
+  const { pathname } = useLocation()
+  useEffect(() => {
+    if (!pathname.startsWith("/study/") || pathname.split("/").length < 4) window.scrollTo(0, 0)
+  }, [pathname])
   const [open, setOpen] = useState(false)
   const [menu, setMenu] = useState(false)
 
@@ -36,19 +41,19 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-svh">
-      <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">
+      <a href="#content" onClick={(event) => { event.preventDefault(); document.getElementById("content")?.focus() }} className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">
         Skip to content
       </a>
       <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3">
-          <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" onClick={() => setMenu((v) => !v)}>
+          <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" onClick={() => setMenu((v) => !v)}>
             <Menu />
           </Button>
           <NavLink to="/" className="flex items-center gap-2 font-heading text-lg">
             <BookOpen className="size-5 text-primary" />
             <span>OS Study Guide</span>
           </NavLink>
-          <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label="Primary">
+          <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Primary">
             {links.map((link) => (
               <NavLink
                 key={link.to}
@@ -87,7 +92,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
         {menu ? (
-          <nav className="grid gap-1 border-t px-3 py-2 md:hidden" aria-label="Mobile">
+          <nav className="grid gap-1 border-t px-3 py-2 lg:hidden" aria-label="Mobile">
             {links.map((link) => (
               <NavLink
                 key={link.to}
@@ -104,7 +109,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </nav>
         ) : null}
       </header>
-      <main id="content" className="mx-auto max-w-6xl px-4 py-6 pb-16">
+      <main tabIndex={-1} id="content" className="mx-auto max-w-6xl px-4 py-6 pb-16">
         {children}
       </main>
       <footer className="border-t py-6 text-center text-xs text-muted-foreground">

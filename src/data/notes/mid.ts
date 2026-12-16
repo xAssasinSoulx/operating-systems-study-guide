@@ -28,8 +28,8 @@ export const ch5: Section[] = [
       {
         type: "formula",
         name: "Waiting time",
-        expr: "WT = TAT − CPU burst = time spent in the ready queue",
-        note: "Waiting time is not 'first start minus arrival' once a process can be preempted. Add up every stretch it sits in ready, or subtract the burst from the turnaround time. Do not subtract I/O the problem never gave you.",
+        expr: "WT = TAT − total CPU time − blocked time",
+        note: "Sum the intervals in the ready queue. For a single CPU burst with no I/O, subtract just the burst from turnaround. First start minus arrival gives response time.",
       },
       {
         type: "formula",
@@ -470,7 +470,7 @@ signal(full);                   signal(empty);`,
       {
         type: "def",
         term: "Bounded buffer",
-        text: "A fixed-size queue shared by producers and consumers. empty + full = n when no thread is inside the critical section. The mutex is binary and protects in, out, and the array, not the count of slots. The counts are the semaphores.",
+        text: "A fixed-size queue shared by producers and consumers. empty + full = n when there are no outstanding reservations between a counting wait and its matching post. The mutex is binary and protects in, out, and the array, not the count of slots. The counts are the semaphores.",
       },
     ],
   },
@@ -534,7 +534,7 @@ signal(chopstick[(i + 1) % 5]);`,
           "Asymmetry: odd philosophers pick left then right, even philosophers pick right then left. This breaks the cycle.",
           "At most four philosophers sit down, so at least one can get two chopsticks. A counting semaphore initialized to 4 does this.",
           "Pick up both chopsticks atomically, or pick up neither. A monitor with a state array (thinking, hungry, eating) and a condition per philosopher is the textbook's clean version.",
-          "A global mutex around both picks works but lets only one philosopher eat at a time, even when two non-adjacent philosophers could eat together. Correct, and a poor use of the table.",
+          "Holding one global mutex through pickup, eating and release works but lets only one philosopher eat at a time, even when two non-adjacent philosophers could eat together. Correct, and a poor use of the table.",
         ],
       },
       {

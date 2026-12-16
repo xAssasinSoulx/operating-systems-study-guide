@@ -67,7 +67,7 @@ function schedCalc(
     "ch5",
     `${blurb}\n\n${table(procs, algo === "priority")}\n\nCompute ${what}.`,
     value,
-    `Gantt: ${ganttLabel(result.slices)}.\n${work}\n${result.note}\nWaiting time is turnaround minus burst, not first-start minus arrival, once a process can be preempted. Average = ${value}.`,
+    `Gantt: ${ganttLabel(result.slices)}.\n${work}\n${result.note}\nWaiting time is turnaround minus burst, not first-start minus arrival, once a process can be preempted. Requested result = ${value}.`,
     ask === "avg-response" ? "Response time" : "Waiting time",
     "time units",
   )
@@ -182,7 +182,7 @@ export const generatedQuestions: Question[] = [
   calc(
     "ch8-calc-work",
     "ch8",
-    "Same OSC banker's snapshot and the same lowest-index rule. After the first process in the safe sequence finishes and releases its allocation, what is the first component of Work (the A resource)?",
+    "Available is (3,3,2). P1 holds (2,0,0) and finishes first. After the first process in the safe sequence finishes and releases its allocation, what is the first component of Work (the A resource)?",
     safe.steps[0]!.workAfter[0]!,
     `P1 holds (2,0,0). Work goes from (3,3,2) to (5,3,2). The first component is 5. Need of P0 is (7,4,3), which still does not fit, so P0 is not next.`,
     "Safety algorithm",
@@ -192,7 +192,7 @@ export const generatedQuestions: Question[] = [
   calc(
     "ch8-calc-need",
     "ch8",
-    "Same snapshot. What is Need[P0][first resource], that is Max − Allocation for P0's first column?",
+    "P0 has Max (7,5,3) and Allocation (0,1,0). What is Need[P0][first resource], that is Max − Allocation for P0's first column?",
     safe.need[0]![0]!,
     "Need is not a separate input. 7 − 0 = 7. The full Need row for P0 is (7, 4, 3).",
     "Need matrix",

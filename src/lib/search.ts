@@ -88,6 +88,18 @@ export function searchContent(query: string): SearchHit[] {
             },
             `${block.title} ${block.text}`,
           )
+        } else {
+          const detail = block.type === "code" ? [block.caption, block.code].join(" ")
+            : block.type === "table" ? [block.caption, ...block.headers, ...block.rows.flat()].join(" ")
+            : block.type === "list" ? block.items.join(" ") : block.text
+          consider({
+            id: `body-${mod.id}-${section.id}-${index}`,
+            moduleId: mod.id,
+            kind: block.type === "code" ? "Example" : "Notes",
+            title: section.title,
+            detail,
+            to: `/study/${mod.id}/${section.id}`,
+          }, detail)
         }
       })
     }
