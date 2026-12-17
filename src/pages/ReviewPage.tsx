@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
+import { examSchedule, examStart } from "../data/exam"
 import { moduleById } from "../data/modules"
 import { notes } from "../data/notes"
 import { finalQuestions } from "../data/questions/final"
@@ -17,6 +18,7 @@ export function ReviewPage() {
       <header className="space-y-3">
         <p className="text-xs font-semibold tracking-widest text-primary uppercase">EECS 3221 B · Fall 2026</p>
         <h1 className="font-heading text-4xl">Final review</h1>
+        <time dateTime={examStart} className="block font-semibold">{examSchedule}</time>
         <p className="max-w-3xl leading-7">Cover the answers and try each task on paper. Use the page ranges to find the original slides, then check the linked notes. Ticks also mark the linked section as mastered.</p>
         <p className="max-w-3xl text-sm leading-6 text-muted-foreground">The notice includes OSC 10th edition chapters 1–7 and 9–10, every slide in the nine decks and lectures through December 7 inclusive. Check your own lecture notes for oral examples. The seven named question formats are possibilities. Counts and time limits here are for practice.</p>
         <div className="flex flex-wrap gap-2 print:hidden">

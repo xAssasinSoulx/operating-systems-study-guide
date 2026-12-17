@@ -2,11 +2,12 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { examSchedule, examStart } from "../data/exam"
 import { EXAM_MODULE_IDS, modules } from "../data/modules"
 import { examQuestions } from "../lib/paper"
 import { useProgress } from "../lib/progress"
 
-const EXAM = new Date("2026-12-17T09:00:00-05:00")
+const EXAM = new Date(examStart)
 
 function useCountdown() {
   const [now, setNow] = useState(() => Date.now())
@@ -67,7 +68,7 @@ export function Dashboard() {
           <p className="mt-2 font-heading text-4xl tabular-nums">
             {countdown.days}d {countdown.hours}h {countdown.minutes}m {countdown.seconds}s
           </p>
-          <p className="mt-2 text-sm text-muted-foreground">17 December 2026 · Assumes 9 AM ET. Confirm your time with the registrar.</p>
+          <time dateTime={examStart} className="mt-2 block text-base font-semibold">{examSchedule}</time>
           <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-muted px-3 py-2 text-sm">
             <span>Negative marking (−0.5)</span>
             <button

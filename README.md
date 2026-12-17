@@ -1,5 +1,7 @@
 # EECS 3221 B · Operating Systems Study Guide
 
+**Final exam · Thursday, December 17, 2026 · 2:00 PM ET · DB 0001**
+
 [Open the final review checklist](https://xassasinsoulx.github.io/operating-systems-study-guide/#/review) · [Official sample](https://xassasinsoulx.github.io/operating-systems-study-guide/#/sample) · [Timed practice](https://xassasinsoulx.github.io/operating-systems-study-guide/#/exam)
 
 York University, Fall 2026, Prof. Jia Xu. The Section B notice covers chapters 1–7 and 9–10 of Silberschatz, Galvin and Gagne, *Operating System Concepts*, 10th edition, every slide in the corresponding decks, and lectures through Monday, December 7, 2026 inclusive.
@@ -12,7 +14,7 @@ York University, Fall 2026, Prof. Jia Xu. The Section B notice covers chapters 1
 4. Take the seven-format mock. For handwritten answers enter “on paper” so the rubric appears for self-grading. Finish marking before leaving the report. Only aggregate scores and progress persist.
 5. Retry missed or partially correct answers. Print the formula sheet or checklist from the browser. On flashcards, Space flips, Left requeues and Right marks a card learned.
 
-The notice lists possible formats and allows others. The timed papers, distribution of questions, partial credit and optional penalty are practice settings. Verify the exam slot with the registrar. The dashboard retains the original December 17 countdown with an assumed 9 AM Eastern start.
+The notice lists possible formats and allows others. The timed papers, distribution of questions, partial credit and optional penalty are practice settings.
 
 ## [Problem workbook](https://xassasinsoulx.github.io/operating-systems-study-guide/#/workbook)
 
